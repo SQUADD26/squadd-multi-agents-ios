@@ -4,8 +4,9 @@ Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for issue 
 
 ## Repository
 
-- GitHub repo: `uzairansaruzi/hermex`
-- Remote: `https://github.com/uzairansaruzi/hermex.git`
+- GitHub repo: `SQUADD26/squadd-multi-agents-ios`
+- Remote: `https://github.com/SQUADD26/squadd-multi-agents-ios.git`
+- Upstream Hermex (`uzairansaruzi/hermex`) is not our tracker: never open issues or PRs there.
 
 Infer the repo from `git remote -v` when possible; `gh` does this automatically when run inside the clone.
 
@@ -51,8 +52,8 @@ GitHub Issues are the work queue; pull requests are the review and merge record.
 - Push feature branches and open PRs only when the human asks to publish/open a PR. Open them ready for review, not as drafts: the review bots only run on ready PRs.
 - Use the PR for review: GitHub/Copilot review, CI, external agent review, and human comments should live there when possible.
 - Address PR review comments by triaging them first; do not blindly accept automated review feedback.
-- Merge into `master` only after validation passes, review feedback is resolved, and the human approves.
-- Keep `master` buildable because it is the release-candidate branch.
+- Merge into `dev` only after validation passes, review feedback is resolved, and Roberto approves.
+- Keep `main` buildable because it is the release-candidate branch.
 
 ## Release Milestones
 
