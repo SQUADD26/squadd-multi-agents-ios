@@ -6,14 +6,35 @@ struct ContentView: View {
     @AppStorage(ResponseCompletionNotifications.isEnabledKey) private var isResponseCompletionNotificationsEnabled = false
     @State private var shares = SharedImportQueue()
     @State private var pendingLinks = PendingLinks()
+    /// A Squadd thread link held until its server's home is on screen and loaded.
+    @State private var pendingSquaddThread: SquaddThreadLink?
+    @State private var isSquaddLinkUnpaired = false
     @State private var didCheckInitialPendingShare = false
     @State private var intentRouter = AppIntentRouter.shared
     @AppStorage(BotModeGate.isEnabledKey) private var isBotModeEnabled = false
+    /// An `openmausbot://pair` link the computer handed over (#8), paired in its own sheet.
+    @State private var squaddInvite: SquaddPairingInvite?
+
+    /// Where the share extension leaves shares: the app group, or a test's own folder.
+    private let shareInbox: URL?
+
+    init(authManager: AuthManager, intentRouter: AppIntentRouter = .shared,
+         shareInbox: URL? = HermesShareDraft.containerURL()) {
+        _authManager = Bindable(authManager)
+        _intentRouter = State(initialValue: intentRouter)
+        self.shareInbox = shareInbox
+    }
 
     var body: some View {
         content
             .moveToHermesNotices(authManager)
             .onOpenURL(perform: handleOpenURL)
+            .alert("Computer Not Paired", isPresented: $isSquaddLinkUnpaired) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Pair this iPhone with the computer that has this thread, then open the link again.")
+            }
+            .sheet(item: $squaddInvite) { SquaddAddServerSheet(authManager: authManager, invite: $0) }
             .task {
                 guard !didCheckInitialPendingShare else { return }
                 didCheckInitialPendingShare = true
@@ -21,7 +42,6 @@ struct ContentView: View {
                 // Cold launch: an App Intent may have queued a deep link before this
                 // view appeared (e.g. Action button "New Chat"). Drain it now (#337).
                 drainPendingIntentDeepLink()
-                await UsageReports.shared.appBecameActive()
             }
             .onChange(of: intentRouter.pendingDeepLink) {
                 // Warm launch: the intent set the deep link after the view appeared.
@@ -72,8 +92,6 @@ struct ContentView: View {
                 // and the creators on their next Create (#902).
                 if scenePhase == .background { HermesConnections.shared.closeForBackground() }
                 guard scenePhase == .active else { return }
-                // Sends last week's usage report once, when reports are allowed (#1662).
-                Task { await UsageReports.shared.appBecameActive() }
                 importPendingSharedDraftIfAvailable()
                 // #248: the foreground pass stays silent — the in-session run-end
                 // paths own notifications while the app is alive.
@@ -113,10 +131,14 @@ struct ContentView: View {
         }
     }
 
+    private var opened: URL? { authManager.state.openedServer(kind: authManager.kind(of:)) }
+
     @ViewBuilder
     private var content: some View {
         switch authManager.state {
         case .unconfigured:
+            OnboardingView(authManager: authManager)
+        case .loggedOut where opened == nil, .loggedIn where opened == nil:
             OnboardingView(authManager: authManager)
         case .loggedOut(let server) where authManager.kind(of: server) == .hermes:
             HermesServerSignIn(authManager: authManager, server: server)
@@ -130,9 +152,11 @@ struct ContentView: View {
                              didAbandonShare: { shares.abandon($0) }, shortcutReview: shortcutReview)
                 .id(server)
         case .loggedOut(let server):
-            OnboardingView(authManager: authManager, savedServer: server)
+            SquaddRoute(authManager: authManager, server: server, pendingThread: $pendingSquaddThread) { OnboardingView(authManager: authManager, savedServer: server) }
         case .loggedIn(let server):
-            SessionListView(
+            SquaddRoute(authManager: authManager, server: server, pendingThread: $pendingSquaddThread,
+                        pendingShare: shares.offered(to: server), didRouteShare: consumePendingSharedImport,
+                        didDeclineShare: releasePendingSharedImport) { SessionListView(
                 authManager: authManager,
                 server: server,
                 pendingSharedImport: Binding(get: { shares.offered(to: server) }, set: { shares.pending = $0 }),
@@ -143,7 +167,7 @@ struct ContentView: View {
                 requestedNewChat: $pendingLinks.newChatRequest,
                 pendingBotDestination: $pendingLinks.bot,
                 pendingWebuiPush: $pendingLinks.webuiPush
-            )
+            ) }
             // Switching the active server keeps us in `.loggedIn`, so without a
             // per-server identity SwiftUI would reuse the same SessionListView (and
             // its server-bound view model), leaving stale sessions/chat on screen.
@@ -154,12 +178,39 @@ struct ContentView: View {
     }
 
     private func handleOpenURL(_ url: URL) {
+        if let invite = SquaddPairingInvite(url: url) {
+            squaddInvite = invite
+            return
+        }
         Task { await AgentLiveActivityManager.shared.dismissFinishedActivity(from: url) }
         pendingLinks.webuiPush = nil
         pendingLinks.hermesSession = nil
         pendingLinks.hermesNewChat = nil
         pendingLinks.hermesUsage = nil
         pendingLinks.botWidget = nil
+        pendingSquaddThread = nil
+        // A Bot widget slot of a Squadd computer names the agent's own chat (#31).
+        if let slot = BotWidgetDestination(url: url),
+           let account = authManager.servers.first(where: {
+               $0.kind == .squadd && URL(string: $0.urlString).map(BotHistoryCache.Scope.key) == slot.serverKey
+           }),
+           let server = URL(string: account.urlString) {
+            pendingSquaddThread = SquaddThreadLink(threadID: slot.profile, server: server)
+            if authManager.state.server != server { switchServer(account) }
+            return
+        }
+        // A Squadd thread link opens on the computer it names (or the active Squadd server),
+        // switching to it first; its home takes the link once the agents are loaded.
+        if let link = SquaddThreadLink(url: url) {
+            guard let account = link.account(in: authManager.servers, active: authManager.state.server),
+                  let server = URL(string: account.urlString) else {
+                isSquaddLinkUnpaired = true
+                return
+            }
+            pendingSquaddThread = link.pinned(to: server)
+            if authManager.state.server != server { switchServer(account) }
+            return
+        }
         if let destination = WebuiPushDestination(url: url) {
             switchServer(pendingLinks.open(destination, state: authManager.state, servers: authManager.servers))
             return
@@ -215,7 +266,6 @@ struct ContentView: View {
         // A Bot widget names its server by digest and its bot by Profile only (#1643), so it finds
         // the server's current Bot connection, or waits for a signed-out Hermes server's sign-in.
         if let destination = BotWidgetDestination(url: url) {
-            UsageReports.shared.record(.homeWidget)
             switchServer(pendingLinks.open(destination, state: authManager.state, servers: authManager.servers,
                                            isBotModeEnabled: isBotModeEnabled))
             return
@@ -224,8 +274,7 @@ struct ContentView: View {
         // A Limits widget's tap opens Usage only on the signed-in active server and connection its
         // limits were read through (#1409), never switching servers; anything else opens the app as is.
         if let usage = HermesUsageDestination(url: url) {
-            UsageReports.shared.record(.homeWidget)
-            if usage.opens(state: authManager.state, servers: authManager.servers) { pendingLinks.hermesUsage = usage }
+            if HermesBackends.isEnabled, usage.opens(state: authManager.state, servers: authManager.servers) { pendingLinks.hermesUsage = usage }
             return
         }
 
@@ -300,7 +349,7 @@ struct ContentView: View {
     /// left before the user discarded a share its draft couldn't take), to be offered again on
     /// the next launch or return to the app.
     private func releasePendingSharedImport(_ reservation: SharedImportReservation) {
-        shares.release(reservation, in: HermesShareDraft.containerURL())
+        shares.release(reservation, in: shareInbox)
     }
 
     /// Routes a deep link queued by an App Intent through the same `handleOpenURL` parser
@@ -312,18 +361,17 @@ struct ContentView: View {
     }
 
     private func importPendingSharedDraftIfAvailable() {
-        shares.reserveNext(in: HermesShareDraft.containerURL(), active: authManager.state.server, servers: authManager.servers)
+        shares.reserveNext(in: shareInbox, active: authManager.state.server, servers: authManager.servers)
     }
 
     private func consumePendingSharedImport(_ reservation: SharedImportReservation) {
         // A share from the share extension; a Shortcut's queued text has a destination instead.
-        if reservation.sharedImport.shortcut == nil { UsageReports.shared.record(.shareExtension) }
-        shares.consume(reservation, in: HermesShareDraft.containerURL(), active: authManager.state.server,
+        shares.consume(reservation, in: shareInbox, active: authManager.state.server,
                        servers: authManager.servers)
     }
 
     private func openNextSharedImport() {
-        shares.openNext(in: HermesShareDraft.containerURL(), active: authManager.state.server, servers: authManager.servers)
+        shares.openNext(in: shareInbox, active: authManager.state.server, servers: authManager.servers)
     }
 
     /// The Shortcut texts behind the one a Hermes chat shows (#1402), for the Sessions list and that
@@ -333,9 +381,9 @@ struct ContentView: View {
             chat: shares.reviewing, hasWaiting: shares.hasWaitingShortcutText,
             begin: { shares.beginReview(in: $0) },
             replace: { shares.moveReview(from: $0, to: $1) },
-            end: { shares.endReview(in: $0, directory: HermesShareDraft.containerURL(), active: authManager.state.server,
+            end: { shares.endReview(in: $0, directory: shareInbox, active: authManager.state.server,
                                     servers: authManager.servers) },
-            discardNext: { shares.discardNextShortcutText(in: HermesShareDraft.containerURL()) }
+            discardNext: { shares.discardNextShortcutText(in: shareInbox) }
         )
     }
 
@@ -667,7 +715,8 @@ enum MovedWebuiRoute {
 /// replaced; a Hermes home has no banner and opens each as it arrives (#1181).
 enum SharedImportGate {
     static func opensNext(afterRouting hasRouted: Bool, active: URL?, servers: [ServerAccount]) -> Bool {
-        !hasRouted || servers.first(where: { $0.id == active?.absoluteString })?.kind == .hermes
+        // A Hermes or Squadd home has no Open Next banner: it takes the next share at once.
+        !hasRouted || [.hermes, .squadd].contains(servers.first(where: { $0.id == active?.absoluteString })?.kind)
     }
 }
 
@@ -1195,4 +1244,17 @@ struct PendingLinks {
 
 #Preview {
     ContentView(authManager: AuthManager())
+}
+
+extension AuthManager.State {
+    /// The saved server the root opens, its home or its sign-in; nil when the root shows
+    /// onboarding. With the Hermes backends off (ADR 0002) only a Squadd computer opens: a webui or
+    /// Hermes one stays shut whichever way it became active, launch, a switch or a link.
+    func openedServer(kind: (URL) -> ServerKind) -> URL? {
+        switch self {
+        case .unconfigured: return nil
+        case .loggedOut(let server), .loggedIn(let server):
+            return HermesBackends.isEnabled || kind(server) == .squadd ? server : nil
+        }
+    }
 }

@@ -64,11 +64,13 @@ struct SettingsServerPage: View {
                 WebuiServerSections(authManager: authManager, model: webui)
             } else if let server = activeHermesServer {
                 hermesSections(server: server)
+            } else if isActive, account.kind == .squadd, let server {
+                SquaddServerSections(authManager: authManager, server: server)
             } else {
                 inactiveServerSection
             }
 
-            if account.kind == .webui {
+            if HermesBackends.isEnabled, account.kind == .webui {
                 MoveToHermesSection(authManager: authManager, account: account, request: $moveRequest)
             }
 
@@ -231,13 +233,13 @@ struct SettingsServerPage: View {
             }
 
             LabeledContent(String(localized: "Status")) {
-                SettingsStatusPill(label: String(localized: "Inactive"))
+                SettingsStatusPill(label: isActive ? String(localized: "Active") : String(localized: "Inactive")) // a Squadd server shows here active too
             }
 
             // Not behind the Bot Mode preview gate (#557): this login is what push pairing
             // needs. On a Hermes server it is the server's own sign-in, and saving it signs a
-            // signed-out server back in (#899).
-            if let server {
+            // signed-out server back in (#899). A Squadd server signs in with its pairing instead.
+            if let server, account.kind != .squadd {
                 NavigationLink {
                     BotConnectionView(server: server) { authManager.hermesSignInSaved(server: server) }
                 } label: {

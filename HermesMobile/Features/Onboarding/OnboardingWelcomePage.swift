@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Onboarding's one page (#1540): "Add your server" opens the Add Server sheet, and "I don't
-/// have one yet" the setup pages.
+/// Onboarding's first page (#1540): "Add your server" opens the Add Server sheet, and "I don't
+/// have one yet" the setup pages. The Squadd build asks to install Squadd Multi-Agents on the
+/// computer, and its button opens the pairing screen.
 struct OnboardingWelcomePage: View {
     let addServer: () -> Void
     let setUp: () -> Void
@@ -32,19 +33,22 @@ struct OnboardingWelcomePage: View {
     private var actions: some View {
         VStack(spacing: 8) {
             Button(action: addServer) {
-                Text("Add your server")
+                Text(HermesBackends.isEnabled ? LocalizedStringKey("Add your server") : "Scan the QR Code")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(OnboardingPrimaryButtonStyle())
 
-            Button(action: setUp) {
-                Text("I don’t have one yet")
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
+            // Its setup prompts set up a Hermes host or webui (ADR 0002).
+            if HermesBackends.isEnabled {
+                Button(action: setUp) {
+                    Text("I don’t have one yet")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .font(AppFont.footnote(weight: .medium))
+                .foregroundStyle(.white.opacity(0.55))
+                .buttonStyle(.plain)
             }
-            .font(AppFont.footnote(weight: .medium))
-            .foregroundStyle(.white.opacity(0.55))
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, 24)
         .padding(.top, 12)
@@ -73,15 +77,15 @@ struct OnboardingWelcomePage: View {
                                 lineWidth: 1
                             )
                     )
-                    .shadow(color: Color(red: 1.0, green: 0.62, blue: 0.08).opacity(0.35), radius: 24, y: 10)
+                    .shadow(color: Color(red: 0.90, green: 0.91, blue: 0.92).opacity(0.35), radius: 24, y: 10)
                     // A background takes no layout, so a short display (iPhone Duo folded) gives the
                     // glow's overflow to the copy instead of scrolling it behind the buttons.
                     .background {
                         ZStack {
                             RadialGradient(
                                 colors: [
-                                    Color(red: 1.0, green: 0.74, blue: 0.10).opacity(0.55),
-                                    Color(red: 1.0, green: 0.62, blue: 0.08).opacity(0.22),
+                                    Color(red: 0.90, green: 0.91, blue: 0.92).opacity(0.55),
+                                    Color(red: 0.90, green: 0.91, blue: 0.92).opacity(0.22),
                                     .clear
                                 ],
                                 center: .center,
@@ -93,7 +97,7 @@ struct OnboardingWelcomePage: View {
 
                             RadialGradient(
                                 colors: [
-                                    Color(red: 1.0, green: 0.78, blue: 0.18).opacity(0.35),
+                                    Color(red: 0.90, green: 0.91, blue: 0.92).opacity(0.35),
                                     .clear
                                 ],
                                 center: .center,
@@ -104,32 +108,54 @@ struct OnboardingWelcomePage: View {
                         }
                     }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Hermex")
+                .accessibilityLabel(Text(verbatim: "Squadd Multi-Agents"))
 
                 Spacer(minLength: 32)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Control your Hermes agent from iPhone or iPad.")
-                        .font(AppFont.fixed(size: dynamicTypeSize.isAccessibilitySize ? 27 : 31, weight: .bold))
-                        .foregroundStyle(.white)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.86)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Text("Connect to your self-hosted server over a private network, such as Tailscale or NetBird.")
-                        .font(AppFont.subheadline())
-                        .foregroundStyle(.white.opacity(0.58))
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    HStack(spacing: 8) {
-                        HeroBadge(systemImage: "lock.shield.fill", title: String(localized: "Password protected"))
-                        HeroBadge(systemImage: "network", title: String(localized: "Private network ready"))
-                    }
+                    if HermesBackends.isEnabled { hermesCopy } else { squaddCopy }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 28)
                 .padding(.bottom, 16)
             }
+        }
+    }
+
+    private var title: Font {
+        AppFont.fixed(size: dynamicTypeSize.isAccessibilitySize ? 27 : 31, weight: .bold)
+    }
+
+    /// Install on the computer, then scan the QR code it shows: the second step is the button.
+    @ViewBuilder private var squaddCopy: some View {
+        Text("Install Squadd Multi-Agents on your computer.")
+            .font(AppFont.title(weight: .bold))
+            .foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+
+        Text("Your agents run there. Open it, go to Remote access and start pairing, then scan the QR code it shows with this iPhone.")
+            .font(AppFont.subheadline())
+            .foregroundStyle(.white.opacity(0.58))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var hermesCopy: some View {
+        Text("Control your Hermes agent from iPhone or iPad.")
+            .font(title)
+            .foregroundStyle(.white)
+            .lineLimit(3)
+            .minimumScaleFactor(0.86)
+            .fixedSize(horizontal: false, vertical: true)
+
+        Text("Connect to your self-hosted server over a private network, such as Tailscale or NetBird.")
+            .font(AppFont.subheadline())
+            .foregroundStyle(.white.opacity(0.58))
+            .fixedSize(horizontal: false, vertical: true)
+
+        HStack(spacing: 8) {
+            HeroBadge(systemImage: "lock.shield.fill", title: String(localized: "Password protected"))
+            HeroBadge(systemImage: "network", title: String(localized: "Private network ready"))
         }
     }
 }

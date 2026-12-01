@@ -33,6 +33,12 @@ struct KeychainStore: KeychainStoring {
         // Per-server JSON of the Bot Screen takeovers this iPhone holds (#1567). The viewer id in
         // each is a capability on the host.
         case screenHolds = "screen_holds"
+        // Per-server device token a Squadd companion returned from `POST /api/pair`.
+        case squaddDeviceToken = "squadd_device_token"
+        // Per-server JSON of a Squadd computer's routes and name (`SquaddRouteBook`), from its pairing.
+        case squaddRoutes = "squadd_routes"
+        // Per-server JSON of the device id and the computer's public HPKE key a QR pairing gave (`SquaddSecretPairing`).
+        case squaddSecretPairing = "squadd_secret_pairing"
     }
 
     private let keychain: Keychain
@@ -41,7 +47,7 @@ struct KeychainStore: KeychainStoring {
         let service = service
             ?? Bundle.main.object(forInfoDictionaryKey: "HermesKeychainService") as? String
             ?? Bundle.main.bundleIdentifier
-            ?? "com.uzairansar.hermesmobile"
+            ?? "com.squaddcrm.multiagents"
         self.keychain = Keychain(service: service)
             .accessibility(.afterFirstUnlockThisDeviceOnly)
     }

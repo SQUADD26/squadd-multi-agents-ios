@@ -12,7 +12,7 @@ struct SettingsAppearancePage: View {
     @AppStorage(AppTextSize.storageKey) private var textSizeStop = 0
     @AppStorage(CodeDisplaySettings.customSizeKey) private var customCodeSize: Double?
     @AppStorage(CodeDisplaySettings.wrapsLinesKey) private var wrapsCodeLines = false
-    @AppStorage(PrimaryActionTintSettings.isEnabledKey) private var tintsPrimaryActions = false
+    @AppStorage(PrimaryActionTintSettings.isEnabledKey) private var tintsPrimaryActions = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -73,10 +73,13 @@ struct SettingsAppearancePage: View {
                     SettingsLabel(title: String(localized: "Tint New Chat & Send"), systemImage: "paintbrush.pointed")
                 }
 
-                NavigationLink {
-                    ThinkingSliderPickerView()
-                } label: {
-                    SettingsLabel(title: String(localized: "Thinking Slider"), systemImage: "slider.horizontal.below.rectangle")
+                // Thinking is a webui and Hermes control (ADR 0002).
+                if HermesBackends.isEnabled {
+                    NavigationLink {
+                        ThinkingSliderPickerView()
+                    } label: {
+                        SettingsLabel(title: String(localized: "Thinking Slider"), systemImage: "slider.horizontal.below.rectangle")
+                    }
                 }
 
                 AppIconSettingsSection()

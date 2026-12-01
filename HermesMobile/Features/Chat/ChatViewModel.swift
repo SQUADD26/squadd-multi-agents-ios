@@ -117,7 +117,7 @@ final class ListenRemoteControlController: ListenRemoteControlControlling {
     func update(_ snapshot: ListenNowPlayingSnapshot) {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
             MPMediaItemPropertyTitle: snapshot.title,
-            MPMediaItemPropertyArtist: "Hermex",
+            MPMediaItemPropertyArtist: "Squadd Multi-Agents",
             MPMediaItemPropertyPlaybackDuration: max(0, snapshot.duration),
             MPNowPlayingInfoPropertyElapsedPlaybackTime: max(0, snapshot.elapsedTime),
             MPNowPlayingInfoPropertyPlaybackRate: snapshot.isPlaying ? snapshot.speed.rawValue : 0,
@@ -171,6 +171,8 @@ struct ClarificationPromptState: Equatable, Identifiable {
     let sessionID: String
     let pending: PendingClarification
     let pendingCount: Int
+    /// False where only the offered choices answer (a Squadd question with fixed options).
+    var allowsTypedResponse = true
 
     var question: String {
         pending.displayQuestion
@@ -256,11 +258,12 @@ enum ChatSendOutcome: Equatable {
     case started, kept, waiting
 }
 
-/// Which server runs a chat's turns: a webui session's SSE streams, or a Hermes session on
-/// the gateway socket (#1010).
+/// Which server runs a chat's turns: a webui session's SSE streams, a Hermes session on
+/// the gateway socket (#1010), or a Squadd agent's thread on its companion (#11).
 enum ChatBackend {
     case webui
     case hermes(HermesChatTurnCoordinator)
+    case squadd(SquaddChatTurnCoordinator)
 }
 
 enum ActiveStreamRecoveryState: Equatable {
@@ -601,6 +604,8 @@ final class ChatViewModel {
     private var reasoningGatingFetchToken = 0
     /// A Hermes session shows it unless the host marks the model `reasoning: false` (#1016).
     var showsReasoningEffortControl: Bool {
+        // Thinking is a webui and Hermes control (ADR 0002).
+        guard HermesBackends.isEnabled else { return false }
         if let hermesSettings { return hermesSettings.showsEffort }
         return ReasoningEffortOption.showsEffortControl(
             supportsReasoningEffort: supportsReasoningEffort,
@@ -633,8 +638,37 @@ final class ChatViewModel {
     /// discards it. Their reference lines are chips, as on a sent row, and so are the photos a
     /// canonical send carried (#1644).
     var queuedPromptMessages: [ChatMessage] {
-        (hermesTurn?.queuedPrompts ?? []).map { Self.hermesPromptRow($0, id: "hermes-queued-prompt-\($0.id)", timestamp: nil) }
+        if let squaddTurn {
+            // A busy Squadd room's queue (#21), each until its send goes in, with Remove.
+            if isSquaddRoom {
+                return squaddTurn.queuedPrompts.map {
+                    ChatMessage(role: "user", content: $0.text, timestamp: nil, messageId: "squadd-queued-\($0.sendId)")
+                }
+            }
+            // A Squadd thread's queue (#13), each row with Steer and Delete.
+            return squaddTurn.queued.map {
+                ChatMessage(role: "user", content: $0.text, timestamp: nil, messageId: Self.squaddQueuedRowPrefix + $0.queueId)
+            }
+        }
+        return (hermesTurn?.queuedPrompts ?? []).map { Self.hermesPromptRow($0, id: "hermes-queued-prompt-\($0.id)", timestamp: nil) }
     }
+
+    /// Takes a busy Squadd room's queued message (a `queuedPromptMessages` row) out of the line,
+    /// as the desktop's composer does; a refusal, such as one that already went in, says why.
+    func cancelSquaddQueuedPrompt(_ row: ChatMessage) async {
+        guard let squaddTurn, let sendId = row.messageId?.replacingOccurrences(of: "squadd-queued-", with: "") else { return }
+        do {
+            try await squaddTurn.cancelQueued(sendId: sendId)
+        } catch {
+            sendErrorMessage = SquaddChatTurnCoordinator.failureMessage(error)
+        }
+    }
+
+    /// A Squadd room's members for the composer's `@` panel; nil elsewhere.
+    var squaddRoomMentions: BotMentions? { squaddTurn?.mentions }
+
+    /// A Squadd room has Stop, and a send while it works waits in the room's queue.
+    var isSquaddRoom: Bool { squaddTurn?.chat.room != nil }
 
     /// A turn a canonical host lost across its restart (#1602), as its row shows it: with its
     /// prompt's bubble only when the transcript doesn't already end on that prompt.
@@ -753,6 +787,10 @@ final class ChatViewModel {
     private let turn: any ChatTurnCoordinating
     /// Set on a Hermes session: its turns run here, and webui-only paths stay off.
     private let hermesTurn: HermesChatTurnCoordinator?
+    /// A Squadd thread's turns (#11). Nothing in such a chat reaches the webui API. Its rows'
+    /// versions and reactions (#19) are read from here.
+    let squaddTurn: SquaddChatTurnCoordinator?
+    var isSquaddThread: Bool { squaddTurn != nil }
     private let drafts: ChatDraftStore
     private let pendingActionCoordinator: ChatPendingActionCoordinator
     private let attachmentCoordinator: ChatAttachmentCoordinator
@@ -906,9 +944,16 @@ final class ChatViewModel {
         switch backend {
         case .webui:
             hermesTurn = nil
+            squaddTurn = nil
             turn = streamCoordinator
             backendSpeech = { try await resolvedClient.listenSpeech(for: $0) }
+        case .squadd(let coordinator):
+            hermesTurn = nil
+            squaddTurn = coordinator
+            turn = coordinator
+            backendSpeech = { try await coordinator.speech(for: $0) }
         case .hermes(let coordinator):
+            squaddTurn = nil
             hermesTurn = coordinator
             turn = coordinator
             backendSpeech = { try await coordinator.speech(for: $0) }
@@ -928,7 +973,7 @@ final class ChatViewModel {
             client: resolvedClient,
             draftAttachmentStore: draftAttachmentStore,
             draftStore: draftStore,
-            uploadsOnSend: hermesTurn != nil
+            uploadsOnSend: hermesTurn != nil || squaddTurn != nil
         )
         self.btwStreamClient = btwStreamClient ?? SSEClient()
         self.liveActivityManager = resolvedLiveActivityManager
@@ -1050,7 +1095,7 @@ final class ChatViewModel {
     var composerSentReasoningEffort: String? { hermesSettings?.sentEffort }
 
     /// A Hermes session's Fast mode (#1142); nil hides its row, as on a webui session.
-    var composerFastMode: Bool? { hermesSettings?.fast }
+    var composerFastMode: Bool? { HermesBackends.isEnabled ? hermesSettings?.fast : nil }
 
     /// Whether that Fast mode can change now (#1142).
     var composerMayChangeFastMode: Bool { hermesSettings?.mayChangeFast == true }
@@ -1219,7 +1264,7 @@ final class ChatViewModel {
 
     func loadComposerConfiguration() async {
         // A Hermes session's chips read its gateway (`HermesChatSettings`), never webui's routes.
-        guard hermesTurn == nil else { return }
+        guard hermesTurn == nil, squaddTurn == nil else { return }
         if isLoadingComposerConfiguration {
             needsComposerConfigurationReload = true
             return
@@ -1309,6 +1354,7 @@ final class ChatViewModel {
     }
 
     func refreshApprovalBypassState() async {
+        guard squaddTurn == nil else { return }
         await pendingActionCoordinator.refreshApprovalBypassState()
     }
 
@@ -1423,6 +1469,7 @@ final class ChatViewModel {
     }
 
     func loadWorkspaceSuggestions(prefix: String) async {
+        guard squaddTurn == nil else { return }
         if let hermesTurn, !isViewingCachedData {
             await loadHermesFolderSuggestions(prefix: prefix, on: hermesTurn)
             return
@@ -1455,7 +1502,7 @@ final class ChatViewModel {
     /// next caller retries. Held while the chat shows its offline cache; the
     /// composer asks again on reconnect.
     func loadPersonalitySuggestions() async {
-        guard !hasLoadedPersonalitySuggestions, !showsOfflineCache else { return }
+        guard squaddTurn == nil, !hasLoadedPersonalitySuggestions, !showsOfflineCache else { return }
         // A Hermes host lists its own (#1016), here for the `/personality ` panel (#1036).
         if let hermesSettings {
             guard let personalities = try? await hermesSettings.personalities() else { return }
@@ -1509,10 +1556,16 @@ final class ChatViewModel {
             load = Task { [weak self] in
                 guard let self else { return }
                 do {
-                    let response = try await self.client.skills()
-                    self.applySkillSlashSuggestions(
-                        SlashSkillFormatter.suggestions(from: response.skills ?? [])
-                    )
+                    if let squadd = self.squaddTurn {
+                        let catalog = try await squadd.slashCatalog()
+                        self.squaddSlashScope = catalog.scope
+                        self.applySkillSlashSuggestions(catalog.skills)
+                    } else {
+                        let response = try await self.client.skills()
+                        self.applySkillSlashSuggestions(
+                            SlashSkillFormatter.suggestions(from: response.skills ?? [])
+                        )
+                    }
                     self.hasLoadedSkillSlashSuggestions = true
                 } catch {
                     self.lastError = error
@@ -1942,17 +1995,21 @@ final class ChatViewModel {
     /// A sent attachment's thumbnail bytes: a Hermes session downloads from its host
     /// (#1030), a webui chat through the server's file API. Nil when it can't load.
     func attachmentImageData(path: String) async -> Data? {
-        guard let hermesTurn else { return await attachmentCoordinator.attachmentImageData(path: path) }
-        guard let data = try? await hermesTurn.attachmentData(path: path) else { return nil }
+        let read: () async throws -> Data
+        if let hermesTurn { read = { try await hermesTurn.attachmentData(path: path) } }
+        else if let squaddTurn { read = { try await squaddTurn.attachmentData(path: path) } }
+        else { return await attachmentCoordinator.attachmentImageData(path: path) }
+        guard let data = try? await read() else { return nil }
         return await ImagePreviewDownsampler.previewDataAsync(
             from: data,
             maxPixelSize: ImagePreviewDownsampler.attachmentMaxPixelSize
         ) ?? data
     }
 
-    /// A Hermes session's sent file in full, for its preview (#1030). Throws `.stale` on a
-    /// webui chat, which previews through `ChatAttachmentPreviewView` instead.
+    /// A Hermes session's or a Squadd thread's sent file in full, for its preview (#1030, #23).
+    /// Throws `.stale` on a webui chat, which previews through `ChatAttachmentPreviewView` instead.
     func hermesAttachmentData(path: String) async throws -> Data {
+        if let squaddTurn { return try await squaddTurn.attachmentData(path: path) }
         guard let hermesTurn else { throw BotFailure.stale }
         return try await hermesTurn.attachmentData(path: path)
     }
@@ -2005,6 +2062,7 @@ final class ChatViewModel {
     /// Nil when it can't load, including on a detached Hermes chat, which the player avoids by
     /// waiting on `attachmentLoadKey`.
     func attachmentRawData(path: String) async -> Data? {
+        if let squaddTurn { return try? await squaddTurn.attachmentData(path: path) }
         guard let hermesTurn else { return await attachmentCoordinator.attachmentRawData(path: path) }
         return try? await hermesTurn.attachmentData(path: path)
     }
@@ -2064,6 +2122,13 @@ final class ChatViewModel {
     /// is for the chat's first load only: it takes over the request
     /// `prepareInitialMessageLoad` already sent instead of sending another.
     func loadMessages(modelContext: ModelContext? = nil, usesInitialPrefetch: Bool = false) async {
+        if let squaddTurn {
+            if let modelContext { squaddTurn.cache = modelContext }
+            isLoading = messages.isEmpty
+            defer { isLoading = false }
+            await squaddTurn.activate()
+            return
+        }
         if let hermesTurn {
             if let modelContext { hermesCache = modelContext }
             // For an open that skipped `prepareInitialMessageLoad`.
@@ -2288,6 +2353,7 @@ final class ChatViewModel {
     /// while the round trip overlaps it. A Hermes chat shows its cached transcript here instead,
     /// and attaches from `loadMessages`.
     func prepareInitialMessageLoad(modelContext: ModelContext) {
+        guard squaddTurn == nil else { return }
         if let hermesTurn {
             hermesCache = modelContext
             return showCachedHermesTranscriptBeforeAttach(hermesTurn)
@@ -2415,6 +2481,12 @@ final class ChatViewModel {
 
     @discardableResult
     func loadOlderMessages(modelContext: ModelContext? = nil) async -> Bool {
+        if let squaddTurn {
+            guard !isLoadingOlderMessages, hasOlderMessages else { return false }
+            isLoadingOlderMessages = true
+            defer { isLoadingOlderMessages = false }
+            return await squaddTurn.loadOlder()
+        }
         if let hermesTurn {
             guard !isLoadingOlderMessages, hasOlderMessages else { return false }
             isLoadingOlderMessages = true
@@ -2513,10 +2585,15 @@ final class ChatViewModel {
             message: message,
             visibleIndex: visibleIndex,
             messagesOffset: messagesOffset,
+            // A Squadd thread edits a stored typed message into a new version (#19) and regenerates nothing;
+            // a room has no edit route (`companion/src/routes.ts`), so its messages stay as sent.
             offersHistoryActions: hermesTurn.map { $0.policy.offersHistoryActions && hermesRewindableMessageIDs.contains(message.id) }
+                ?? squaddTurn.map { $0.chat.room == nil && message.role == "user" && $0.storedID(ofRow: message.id) != nil }
                 ?? true,
-            // A Hermes branch counts to a row the host saved (#1051). A Bot Chat offers neither (#1145).
-            offersFork: hermesTurn.map { $0.policy.offersHistoryActions && message.rowID != nil } ?? true
+            // A Hermes branch counts to a row the host saved (#1051); a Squadd fork to a stored text row (#20).
+            offersFork: hermesTurn.map { $0.policy.offersHistoryActions && message.rowID != nil }
+                ?? squaddTurn.map { $0.canFork(row: message.id) }
+                ?? true
         )
     }
 
@@ -3118,6 +3195,9 @@ final class ChatViewModel {
         if let hermesTurn {
             return await submitHermesPrompt(draft, mode: .send, to: hermesTurn, waitingOwner: waitingOwner)
         }
+        if let squaddTurn {
+            return await submitSquaddPrompt(draft, to: squaddTurn)
+        }
 
         guard !isCompressionRotated else {
             sendErrorMessage = compressionRejectionMessage
@@ -3705,6 +3785,7 @@ final class ChatViewModel {
     /// returns nothing. Returns true only if the chat send started.
     @discardableResult
     func sendVoiceNote(audioData: Data, filename: String, modelContext: ModelContext? = nil) async -> Bool {
+        if let squaddTurn { return await sendSquaddVoiceNote(audioData, filename: filename, to: squaddTurn) }
         // Voice notes ride on webui transcription, which a Hermes host does not offer.
         guard hermesTurn == nil else { return false }
         // Reentrancy guard: bail if a voice note OR a regular chat send is already
@@ -4241,6 +4322,16 @@ final class ChatViewModel {
         if let hermesTurn {
             return await submitHermesStreamingMessage(draft, behavior: behavior, to: hermesTurn)
         }
+        if let squaddTurn {
+            let followUp: SquaddFollowUp = switch behavior {
+            case .steer: .steer
+            case .queue: .queue
+            case .interrupt: .restart
+            }
+            // A room queues a send while it works on its own; the follow-up choice is an agent thread's.
+            let outcome = await submitSquaddPrompt(draft, to: squaddTurn, followUp: isSquaddRoom ? nil : followUp)
+            return outcome == .kept ? .notDelivered : .executed(message: nil)
+        }
         switch behavior {
         case .steer:
             return await steerResponseFromSlashCommand(draft)
@@ -4452,7 +4543,6 @@ final class ChatViewModel {
         if let hermesTurn {
             return await askHermesBtw(question, sideTasks: hermesTurn.sideTasks)
         }
-
         guard let sessionID else {
             return .unsupported(friendlyMessage: String(localized: "The server did not provide a session ID."))
         }
@@ -4572,6 +4662,9 @@ final class ChatViewModel {
     }
 
     // MARK: Hermes slash commands
+
+    /// The built-ins a Squadd thread's `/` panel offers, once its catalog loaded.
+    private(set) var squaddSlashScope: SlashCommandScope?
 
     /// The host's slash commands in a Hermes chat (#1036); nil on webui.
     var hermesSlashCommands: HermesSlashCommands? { hermesTurn?.slashCommands }
@@ -5054,7 +5147,8 @@ final class ChatViewModel {
     /// before restoring from one (`pendingHermesRollback`). A diff or restore reads the list
     /// first and sends the hash of the checkpoint the number names now.
     private func rollbackFromSlashCommand(_ args: String) async -> SlashCommandExecutionResult {
-        guard let hermes = hermesTurn else {
+        // Checkpoints are a Hermes host's (ADR 0002).
+        guard HermesBackends.isEnabled, let hermes = hermesTurn else {
             return .unsupported(friendlyMessage: SlashCommandExecutor.unsupportedMessage(for: "rollback"))
         }
         guard let command = HermesRollbackCommand(args) else {
@@ -5357,6 +5451,7 @@ final class ChatViewModel {
     /// Held while the chat shows its offline cache: a draft typed then asks the host
     /// nothing, and the chat asks for a fresh pass once it reconnects.
     func loadFileChipReferences(draft: String) async {
+        guard squaddTurn == nil else { return }
         while let existing = fileChipReferenceLoad {
             await existing.value
         }
@@ -5623,6 +5718,7 @@ final class ChatViewModel {
 
     private func compressSessionFromSlashCommand(_ args: String) async -> SlashCommandExecutionResult {
         if let hermesTurn { return await compressHermesSession(focus: args, on: hermesTurn) }
+        if let squaddTurn { return await compactSquaddThread(squaddTurn) }
 
         guard !isViewingCachedData else {
             return .unsupported(friendlyMessage: String(localized: "Reconnect to the server to compress context."))
@@ -6127,6 +6223,62 @@ final class ChatViewModel {
         }
     }
 
+    // MARK: Squadd forks (#20)
+
+    /// Fork From Here (`context`) or `/branch` (nil) in a Squadd thread: a new thread of the agent
+    /// up to that message, to open on top of this chat. Nil after saying why in the menu's error.
+    func forkSquaddThread(from context: MessageActionContext?) async -> SquaddThreadChat? {
+        guard let squaddTurn else { return nil }
+        if let refusal = squaddForkRefusal { messageActionErrorMessage = refusal; return nil }
+        isForkingMessage = true
+        messageActionErrorMessage = nil
+        defer { isForkingMessage = false }
+        do {
+            return try await squaddTurn.fork(fromRow: context?.messageID)
+        } catch {
+            messageActionErrorMessage = SquaddChatTurnCoordinator.failureMessage(error)
+            return nil
+        }
+    }
+
+    /// `/branch`, `/fork` and `/undo` in a Squadd thread, the commands Hermes chats have (#20); nil for
+    /// any other text, which goes to the agent as typed.
+    func runSquaddSlashCommand(_ draft: String) async -> SlashCommandExecutionResult? {
+        guard let squaddTurn, let parsed = SlashCommandExecutor.parse(draft) else { return nil }
+        if parsed.name.lowercased() == "undo" { return await undoSquaddExchange(on: squaddTurn) }
+        guard SquaddSlashCommands.forkNames.contains(parsed.name.lowercased()) else { return nil }
+        if let refusal = squaddForkRefusal { return notDelivered(refusal) }
+        isForkingMessage = true
+        sendErrorMessage = nil
+        defer { isForkingMessage = false }
+        do {
+            return .openedSquaddThread(try await squaddTurn.fork(fromRow: nil))
+        } catch {
+            return notDelivered(SquaddChatTurnCoordinator.failureMessage(error))
+        }
+    }
+
+    /// `/undo`: the thread back to before the last typed message. A thread whose first message is the
+    /// last typed one has nothing to undo, which the app says without asking the computer.
+    private func undoSquaddExchange(on squadd: SquaddChatTurnCoordinator) async -> SlashCommandExecutionResult {
+        if isViewingCachedData { return .unsupported(friendlyMessage: String(localized: "Reconnect to the server to undo messages.")) }
+        if activeStreamID != nil {
+            return .unsupported(friendlyMessage: String(localized: "Wait for the current response to finish before undoing messages."))
+        }
+        guard squadd.canUndo else { return .unsupported(friendlyMessage: String(localized: "Nothing to undo in this conversation.")) }
+        isUndoingExchange = true
+        defer { isUndoingExchange = false }
+        await squadd.undoLastExchange()
+        return .executed(message: nil)
+    }
+
+    /// Why a fork can't start now: the companion forks only a thread at rest.
+    private var squaddForkRefusal: String? {
+        if isViewingCachedData { return String(localized: "Reconnect to the server to fork a conversation.") }
+        if activeStreamID != nil { return String(localized: "Wait for the current response to finish before forking.") }
+        return nil
+    }
+
     // MARK: Hermes branches (#1051)
 
     /// Fork From Here in a Hermes session: a branch through `context`'s row, to open on top of
@@ -6240,6 +6392,7 @@ final class ChatViewModel {
     /// 409 `session_profile_mismatch`) reports that through the message-action
     /// error; any other failure reports its own message.
     func loadForkParent(id parentSessionID: String) async -> SessionSummary? {
+        guard squaddTurn == nil else { return nil }
         messageActionErrorMessage = nil
         lastError = nil
         let missingMessage = String(localized: "The original chat is no longer on this server.")
@@ -6295,6 +6448,24 @@ final class ChatViewModel {
         if let hermesTurn {
             edited = await editHermesMessage(context, newText: newText, on: hermesTurn)
             return edited
+        }
+
+        if let squaddTurn {
+            let text = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else {
+                messageActionErrorMessage = String(localized: "The edited message cannot be empty.")
+                return false
+            }
+            isEditingMessage = true
+            messageActionErrorMessage = nil
+            defer { isEditingMessage = false }
+            do {
+                try await squaddTurn.edit(rowID: context.messageID, to: text)
+                return true
+            } catch {
+                messageActionErrorMessage = SquaddChatTurnCoordinator.failureMessage(error)
+                return false
+            }
         }
 
         guard let sessionID else {
@@ -6638,6 +6809,8 @@ final class ChatViewModel {
     /// `unsentHermesEdit` for the composer, and the reason says so.
     private func rewindHermesTranscript(before rowID: Int, sending text: String, on hermes: HermesChatTurnCoordinator,
                                         reconnect: String, retrying: HermesChatActivity.RetryTarget? = nil) async -> String? {
+        // Rewind is a Hermes host's (ADR 0002).
+        guard HermesBackends.isEnabled else { return String(localized: "Not available") }
         guard !isHermesSubmissionUncertain else { return reconnect }
         sendErrorMessage = nil
         lastError = nil
@@ -6772,6 +6945,17 @@ final class ChatViewModel {
         lastError = nil
         defer { isCancellingStream = false }
 
+        if let squaddTurn {
+            // Accepted is not stopped: the turn's `turn.completed` ends it.
+            do {
+                try await squaddTurn.interrupt()
+                return true
+            } catch {
+                sendErrorMessage = SquaddChatTurnCoordinator.failureMessage(error)
+                return false
+            }
+        }
+
         if let hermesTurn {
             // Accepted is not idle: the turn's own ending frames settle it.
             do {
@@ -6854,6 +7038,17 @@ final class ChatViewModel {
             if let audio, self.startListenAudioPlayback(audio) { return }
             self.finishListening()
         }
+    }
+
+    /// A Squadd chat dictates with the phone's speech recognition only (#25): the companion has
+    /// no transcription route, and the words never leave the phone.
+    var dictatesOnDevice: Bool { squaddTurn != nil }
+
+    /// A Squadd chat's Listen stops when the app leaves the screen or a call comes in (#25);
+    /// other chats keep playing behind the Lock Screen (#1352).
+    func stopSquaddListening() {
+        guard squaddTurn != nil else { return }
+        stopListening()
     }
 
     func stopListening() {
@@ -9878,5 +10073,157 @@ final class ListenAudioSessionController: ListenAudioSessionControlling {
             false,
             options: ListenAudioSessionConfiguration.deactivationOptions
         )
+    }
+}
+
+// MARK: - Squadd (#11)
+
+extension ChatViewModel: SquaddChatTurnDelegate {
+    func squaddReplaceTranscript(_ messages: [ChatMessage], hasOlder: Bool) {
+        resetPendingStreamingContentBuffers()
+        messagesOffset = 0
+        self.messages = messages
+        transcriptRevision &+= 1
+        hasOlderMessages = hasOlder
+        streamingAssistantMessageID = nil
+        isViewingCachedData = false
+    }
+
+    func squaddShowCached(_ messages: [ChatMessage]) {
+        squaddReplaceTranscript(messages, hasOlder: false)
+        isViewingCachedData = true
+        errorMessage = nil
+    }
+
+    func squaddPrependOlder(_ messages: [ChatMessage], hasOlder: Bool) {
+        let shown = Set(self.messages.compactMap(\.messageId))
+        self.messages = messages.filter { $0.messageId.map(shown.contains) != true } + self.messages
+        transcriptRevision &+= 1
+        hasOlderMessages = hasOlder
+    }
+
+    func squaddActionDidFail(_ message: String) {
+        messageActionErrorMessage = message
+    }
+
+    func squaddConnectionDidChange(failure: String?) {
+        guard errorMessage != failure else { return }
+        errorMessage = failure
+    }
+
+    func squaddAppendRow(_ message: ChatMessage) {
+        messages.append(message)
+        transcriptRevision &+= 1
+    }
+
+    fileprivate static let squaddQueuedRowPrefix = "squadd-queued-"
+
+    /// Steer on a queued row: the companion sends it (and the rest of the queue) into the
+    /// running turn. The row leaves when the companion's queue says so; a refusal leaves it.
+    func steerQueuedPrompt(_ rowID: String) async {
+        await runSquaddQueueAction(on: rowID) { try await $0.steerQueued($1) }
+    }
+
+    /// Delete on a queued row: the companion drops it before it is sent.
+    func deleteQueuedPrompt(_ rowID: String) async {
+        await runSquaddQueueAction(on: rowID) { try await $0.deleteQueued($1) }
+    }
+
+    private func runSquaddQueueAction(on rowID: String,
+                                      _ action: (SquaddChatTurnCoordinator, String) async throws -> Void) async {
+        guard let squaddTurn, rowID.hasPrefix(Self.squaddQueuedRowPrefix) else { return }
+        sendErrorMessage = nil
+        do {
+            try await action(squaddTurn, String(rowID.dropFirst(Self.squaddQueuedRowPrefix.count)))
+        } catch {
+            sendErrorMessage = SquaddChatTurnCoordinator.failureMessage(error)
+        }
+    }
+
+    /// `/compact` (or `/compress`) on a Squadd thread: the marker row comes over the stream.
+    fileprivate func compactSquaddThread(_ squadd: SquaddChatTurnCoordinator) async -> SlashCommandExecutionResult {
+        isCompressingSession = true
+        defer { isCompressingSession = false }
+        do {
+            try await squadd.compact()
+            return .executed(message: nil)
+        } catch {
+            return .unsupported(friendlyMessage: SquaddChatTurnCoordinator.failureMessage(error))
+        }
+    }
+
+    /// A Squadd voice note (#23): the recording as WAV, the audio the computer stores and plays,
+    /// staged like any file and sent on its own. One the companion didn't take stays staged, so Send
+    /// retries it.
+    fileprivate func sendSquaddVoiceNote(_ recording: Data, filename: String, to squadd: SquaddChatTurnCoordinator) async -> Bool {
+        guard !isSendingVoiceNote, !isStartingChat, !recording.isEmpty else { return false }
+        isSendingVoiceNote = true
+        defer { isSendingVoiceNote = false }
+        guard let wav = try? await Task.detached(operation: { try ComposerVoiceNoteRecorder.wav(from: recording, filename: filename) }).value else {
+            setUploadAttachmentError(String(localized: "Couldn't prepare that voice note. Try recording again."))
+            return false
+        }
+        guard let staged = await attachmentCoordinator.uploadAttachment(data: wav.data, filename: wav.name) else { return false }
+        return await submitSquaddPrompt("", to: squadd, files: [staged]) == .started
+    }
+
+    /// Shows the prompt at once, uploads the staged files and sends it (#23). A prompt the companion
+    /// didn't take leaves the transcript and goes back to the composer (`.kept`) with the reason; its
+    /// files stay staged, so Send again retries them, and an upload already stored lands once.
+    fileprivate func submitSquaddPrompt(_ draft: String, to squadd: SquaddChatTurnCoordinator,
+                                        files: [PendingAttachment]? = nil,
+                                        followUp: SquaddFollowUp? = nil) async -> ChatSendOutcome {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The app's own commands on the computer: compaction asks the companion, `/btw` has no
+        // equivalent there. Either leaves the draft in the composer when it doesn't go.
+        switch text.lowercased() {
+        case "/compact", "/compress":
+            if case .unsupported(let reason) = await compactSquaddThread(squadd) {
+                sendErrorMessage = reason
+                return .kept
+            }
+            return .started
+        case let typed where typed == "/btw" || typed.hasPrefix("/btw "):
+            sendErrorMessage = String(localized: "Agents on the computer take side questions as a queued message: send it while the agent works and choose Queue.")
+            return .kept
+        default: break
+        }
+        let files = files ?? attachmentCoordinator.pendingAttachments
+        guard !text.isEmpty || !files.isEmpty, !isStartingChat else { return .kept }
+        // The companion refuses an empty goal; say so instead of a server error.
+        if SquaddSlashCommands.outgoing(text) == (text: "", mode: "goal") {
+            sendErrorMessage = String(localized: "Write the goal after /goal.")
+            return .kept
+        }
+        let sendId = squadd.makeSendID()
+        let rowID = "local-\(sendId)"
+        sendErrorMessage = nil
+        if !files.isEmpty { attachmentCoordinator.setUploadAttachmentError(nil) }
+        isStartingChat = true
+        defer { isStartingChat = false }
+        messages.append(ChatMessage(
+            role: "user", content: text, timestamp: Date().timeIntervalSince1970, messageId: rowID,
+            attachments: files.isEmpty ? nil : files.map { MessageAttachment(name: $0.name, mime: $0.mime, size: $0.size, isImage: $0.isImage) }
+        ))
+        attachmentCoordinator.keepLocalPreviews(of: files, forMessageID: rowID)
+        let outgoing = attachmentCoordinator.outgoingAttachments(files).enumerated().map { index, file in
+            SquaddChatTurnCoordinator.OutgoingFile(id: files[index].id, name: file.name, mime: file.mime, data: file.data)
+        }
+        let queued: Bool
+        do {
+            queued = try await squadd.send(text, files: outgoing, sendId: sendId, localRowID: rowID, followUp: followUp)
+        } catch let failure as SquaddChatTurnCoordinator.UploadFailed {
+            rollbackOptimisticMessage(id: rowID)
+            sendErrorMessage = String(localized: "Couldn't upload \(failure.name). Your message and files are still here: send again to retry.")
+            return .kept
+        } catch {
+            rollbackOptimisticMessage(id: rowID)
+            sendErrorMessage = SquaddChatTurnCoordinator.failureMessage(error)
+            return .kept
+        }
+        // A queued one shows in the queue's rows instead.
+        if queued { messages.removeAll { $0.messageId == rowID } }
+        await attachmentCoordinator.consumeSentAttachments(files)
+        return .started
     }
 }

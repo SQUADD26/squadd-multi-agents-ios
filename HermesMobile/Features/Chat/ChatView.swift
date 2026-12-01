@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import SwiftData
 import UIKit
@@ -309,8 +310,11 @@ struct ChatView: View {
     @AppStorage(ChatTranscriptDisplaySettings.thinkingAndToolCardsKey) private var thinkingAndToolCards = ThinkingAndToolCards.collapsed
     @AppStorage(ChatTranscriptDisplaySettings.foldsSettledTurnsKey) private var foldsSettledTurns = true
     @AppStorage(ChatTranscriptDisplaySettings.rtlChatLayoutEnabledKey) private var rtlChatLayoutEnabled = ChatTranscriptDisplaySettings.rtlChatLayoutDefaultEnabled
-    @AppStorage(SectionVisibilitySettings.chatFilesKey) private var showsFilesButton = true
-    @AppStorage(SectionVisibilitySettings.chatGitKey) private var showsGitControls = true
+    @AppStorage(SectionVisibilitySettings.chatFilesKey) private var storedShowsFilesButton = true
+    @AppStorage(SectionVisibilitySettings.chatGitKey) private var storedShowsGitControls = true
+    /// Files and Git read a webui or Hermes workspace (ADR 0002).
+    private var showsFilesButton: Bool { HermesBackends.isEnabled && storedShowsFilesButton }
+    private var showsGitControls: Bool { HermesBackends.isEnabled && storedShowsGitControls }
 
     let session: SessionSummary
     let server: URL
@@ -331,6 +335,8 @@ struct ChatView: View {
     /// A Hermes session's chat (#1010): webui-only controls are hidden and its turns run
     /// on the gateway socket.
     let isHermesSession: Bool
+    /// A Squadd agent's thread (#11): its turns run on the companion, and no webui route is called.
+    let isSquaddThread: Bool
     /// The parent the row this Hermes chat opened from named, which its "Forked from" row
     /// checks (#1051).
     let hermesParentKey: String?
@@ -377,6 +383,7 @@ struct ChatView: View {
     @State private var pushedSession: SessionSummary?
     /// A new Hermes chat in another Profile, pushed on top so Back returns here (#1015).
     @State private var pushedHermesSession: HermesSessionChat?
+    @State private var pushedSquaddThread: SquaddThreadChat?
     /// The Sessions list `/sessions` or `/resume` pushed when no list is under this chat (#1053).
     @State private var pushedHermesSessionList: HermesSessionListEntry?
     /// Set when this webui chat is a fork; draws the "Forked from" row. A Hermes chat's is
@@ -535,7 +542,8 @@ struct ChatView: View {
         onOpenHermesSessions: ((HermesSessionListEntry) -> Void)? = nil,
         onHermesDraftKeyChange: ((ChatDraftKey) -> Void)? = nil,
         waitingShortcut: WaitingShortcutText? = nil,
-        continuity: ChatContinuity? = nil
+        continuity: ChatContinuity? = nil,
+        squaddThread: SquaddThreadChat? = nil
     ) {
         self.session = session
         self.server = server
@@ -548,6 +556,7 @@ struct ChatView: View {
         self.restoresDraftSettings = restoresDraftSettings
         self.onConversationStarted = onConversationStarted
         isHermesSession = hermesSession != nil
+        isSquaddThread = squaddThread != nil
         hermesSessionChatID = hermesSession?.id.uuidString
         hermesParentKey = hermesSession?.parentKey
         hermesRowWorkspace = hermesSession?.workspace
@@ -570,7 +579,8 @@ struct ChatView: View {
             ),
             draftAttachmentStore: resolvedDraftAttachmentStore,
             draftStore: self.draftStore,
-            backend: hermesSession.map { .hermes(HermesChatTurnCoordinator($0)) } ?? .webui
+            backend: hermesSession.map { .hermes(HermesChatTurnCoordinator($0)) }
+                ?? squaddThread.map { .squadd(SquaddChatTurnCoordinator($0, liveActivities: SquaddLiveActivities.shared)) } ?? .webui
         )
         model.hermesBotChatRoot = hermesSession?.botChatRoot
         model.hermesLineageRoot = hermesSession?.lineageRoot
@@ -579,10 +589,19 @@ struct ChatView: View {
         // Until its first report, a reader who wasn't following reads as away from the live edge,
         // so the bottom a rebuilt transcript opens at doesn't re-arm follow.
         _isScrolledNearBottom = State(initialValue: model.followLatch.isFollowing)
-        _gitAvailabilityViewModel = State(initialValue: GitWorkspaceAvailabilityViewModel(
-            session: session,
-            server: server
-        ))
+        _gitAvailabilityViewModel = State(initialValue: squaddThread != nil ? GitWorkspaceAvailabilityViewModel(git: nil)
+            : GitWorkspaceAvailabilityViewModel(session: session, server: server))
+    }
+
+    /// A Squadd agent's thread (#11): the transcript, sends and the streamed reply go through the
+    /// companion; the rest of the screen is the same chat.
+    /// A share from another app (#24) opens in the composer of the new thread made for it.
+    init(squaddThread: SquaddThreadChat, share: SharedImport? = nil, shareNotice: SharedSkipsNotice? = nil) {
+        self.init(session: squaddThread.session, server: squaddThread.server, onAPIError: { _ in },
+                  initialDraft: share.map { HermesShareDraft.composerDraft(from: $0.draft) } ?? "",
+                  initialAttachments: share?.attachments ?? [],
+                  shareNotice: shareNotice,
+                  squaddThread: squaddThread)
     }
 
     /// A Hermes session on its Profile (#1010). It has no webui session, so nothing here
@@ -629,9 +648,12 @@ struct ChatView: View {
             // Continue (#1141). So does a cached transcript shown while the chat connects.
             isSending: viewModel.isStartingChat || viewModel.isSendingVoiceNote || viewModel.isHermesSubmissionUncertain
                 || viewModel.isUndoingExchange || viewModel.hermesRequests?.answeringRequestID != nil
-                || viewModel.isCachedCopyProvisional,
+                || viewModel.isCachedCopyProvisional
+                // An agent's Squadd thread has no Stop yet (its own ticket): Send stays held until the
+                // turn ends. A room has Stop, and queues what is sent meanwhile (#21).
+                || isSquaddThread && !viewModel.isSquaddRoom && viewModel.activeStreamID != nil,
             isCompressingSession: viewModel.isCompressingSession,
-            isWaitingForStream: viewModel.activeStreamID != nil,
+            isWaitingForStream: viewModel.activeStreamID != nil && (!isSquaddThread || viewModel.isSquaddRoom),
             isCancellingStream: viewModel.isCancellingStream,
             // Offline the draft stays editable and Send waits for the reconnect (#1375); a Hermes
             // chat's plain-text Send waits as the transcript's waiting bubble (#1407).
@@ -653,7 +675,7 @@ struct ChatView: View {
             selectedWorkspacePath: viewModel.selectedWorkspacePath,
             workspaceSuggestions: viewModel.workspaceSuggestions,
             // A Hermes host has no workspace registry to manage (#1117).
-            workspaceManagementServer: isHermesSession ? nil : server,
+            workspaceManagementServer: isHermesSession || isSquaddThread ? nil : server,
             personalitySuggestions: viewModel.personalitySuggestions,
             skillSuggestions: viewModel.composerSkillSuggestions,
             // A Hermes chat's skills come with the catalog it reads on connect.
@@ -683,7 +705,7 @@ struct ChatView: View {
             server: server,
             searchFilePaths: viewModel.offersFilePathSearch ? { await viewModel.searchFilePaths($0) } : nil,
             chipFilePaths: viewModel.fileChipPaths,
-            botMentions: viewModel.hermesBotChat?.mentions,
+            botMentions: viewModel.hermesBotChat?.mentions ?? viewModel.squaddRoomMentions,
             mentionAvatars: viewModel.hermesBotChat?.settings.avatars ?? [:],
             filePathSearch: viewModel.filePathSearch,
             uploadAttachmentErrorMessage: viewModel.uploadAttachmentErrorMessage,
@@ -693,6 +715,7 @@ struct ChatView: View {
                 }
             },
             streamingSendBehavior: StreamingSendBehavior.storedValue(streamingSendBehaviorRawValue),
+            offersSendChoices: !viewModel.isSquaddRoom,
             onSend: { behavior in
                 Task { await sendDraftMessage(behavior: behavior) }
             },
@@ -803,7 +826,7 @@ struct ChatView: View {
                 persistDraftEdit(text)
             },
             recallLastSentText: { viewModel.lastSentText },
-            onPasteLargeText: isHermesSession ? { text in
+            onPasteLargeText: isHermesSession || isSquaddThread ? { text in
                 viewModel.stagePastedText(text)
             } : nil,
             onOpenFileReference: { path in
@@ -818,8 +841,12 @@ struct ChatView: View {
             onRefreshGitBranches: {
                 Task { await gitAvailabilityViewModel.loadBranches() }
             },
-            showsSessionControls: !isHermesSession,
-            slashScope: viewModel.hermesSlashCommands?.scope ?? .webui,
+            showsSessionControls: !isHermesSession && !isSquaddThread,
+            allowsVoiceNotes: isSquaddThread,
+            // A Squadd thread offers `/goal` alone until its catalog says what the agent can run.
+            slashScope: isSquaddThread
+                ? viewModel.squaddSlashScope ?? SquaddSlashCommands.scope(runsAgents: false, authorsSkills: false)
+                : viewModel.hermesSlashCommands?.scope ?? .webui,
             hostSlashCompletion: viewModel.hermesSlashCommands?.completion,
             onCompleteHostSlashArgument: { text in
                 await viewModel.hermesSlashCommands?.complete(text)
@@ -849,7 +876,8 @@ struct ChatView: View {
             showsNewChatControls: showsNewChatControls,
             uploadsAttachmentsOnSend: isHermesSession,
             onCancelAttachmentUpload: viewModel.isSendingAttachments ? { viewModel.cancelAttachmentUpload() } : nil,
-            hermesTranscriber: hermesTranscriber
+            hermesTranscriber: hermesTranscriber,
+            dictatesOnDevice: viewModel.dictatesOnDevice
         )
         // The composer flips wholesale with the transcript under the RTL
         // toggle (#259): input, placeholder, and chrome mirror together.
@@ -891,8 +919,10 @@ struct ChatView: View {
         among siblings: [MessageAttachmentPreview]
     ) {
         let attachment = tapped.attachment
-        guard isHermesSession, let path = attachment.path, !path.isEmpty else {
-            let pageable = siblings.filter { !isHermesSession || $0.attachment.path?.isEmpty != false }
+        // A Squadd thread's sent files live on its computer, as a Hermes chat's on its host (#23).
+        let opensFromServer = isHermesSession || isSquaddThread
+        guard opensFromServer, let path = attachment.path, !path.isEmpty else {
+            let pageable = siblings.filter { !opensFromServer || $0.attachment.path?.isEmpty != false }
             guard let index = pageable.firstIndex(where: { $0.attachment == attachment }) else {
                 let item = ChatAttachmentPreviewItem(message: attachment, localData: tapped.localData)
                 return presentAttachmentPreview([item], at: 0)
@@ -1078,6 +1108,96 @@ struct ChatView: View {
         .transition(ChatMotion.bottomOverlayTransition(reduceMotion: reduceMotion))
     }
 
+    /// The Squadd approval the request slot shows: the thread's oldest waiting one (#14).
+    static func squaddApproval(in viewModel: ChatViewModel) -> SquaddPendingApproval? {
+        viewModel.squaddTurn?.pendingApproval
+    }
+
+    /// The Squadd question the request slot shows, before any approval (#15).
+    static func squaddQuestion(in viewModel: ChatViewModel) -> SquaddPendingQuestion? {
+        viewModel.squaddTurn?.pendingQuestion
+    }
+
+    /// The Squadd secret, sign-in or connector card the request slot shows, after questions and approvals (#16).
+    static func squaddCard(in viewModel: ChatViewModel) -> SquaddPendingCard? {
+        viewModel.squaddTurn?.pendingCard
+    }
+
+    static func squaddSecretCardID(in viewModel: ChatViewModel) -> String? {
+        guard let card = squaddCard(in: viewModel), case .secret = card.kind else { return nil }
+        return card.messageId
+    }
+
+    /// A Squadd agent's question (#15) in the clarification card, one of its questions at a time.
+    private func squaddQuestionInset(
+        _ question: SquaddPendingQuestion,
+        turn: SquaddChatTurnCoordinator,
+        maximumExpandedHeight: CGFloat
+    ) -> some View {
+        let prompt = question.prompt
+        return ClarificationRequestInset(
+            prompt: prompt,
+            maximumExpandedHeight: maximumExpandedHeight,
+            isResponding: turn.isAnsweringQuestion,
+            isStopping: viewModel.isCancellingStream,
+            errorMessage: turn.questionError,
+            isHapticsEnabled: isHapticsEnabled,
+            onSubmit: { answer in
+                Task {
+                    if await turn.answerQuestion(answer) {
+                        ChatHaptics.clarificationSubmitted(isEnabled: isHapticsEnabled)
+                    }
+                }
+            },
+            onStop: {
+                Task { await cancelStream() }
+            },
+            onDismissKeyboard: dismissKeyboard,
+            onFootprintChange: { height in
+                clarificationBarHeight = height
+            }
+        )
+        .id(prompt.id)
+        .padding(.horizontal, 16)
+        .padding(.bottom, composerHeight + 8)
+        .transition(ChatMotion.bottomOverlayTransition(reduceMotion: reduceMotion))
+    }
+
+    /// A Squadd agent's approval (#14): the card's own choices, no Skip all.
+    private func squaddApprovalInset(
+        _ approval: SquaddPendingApproval,
+        turn: SquaddChatTurnCoordinator,
+        maximumExpandedHeight: CGFloat
+    ) -> some View {
+        ApprovalRequestInset(
+            content: approval.content,
+            maximumExpandedHeight: maximumExpandedHeight,
+            isResponding: turn.isAnsweringApproval,
+            isStopping: viewModel.isCancellingStream,
+            errorMessage: turn.approvalError,
+            isHapticsEnabled: isHapticsEnabled,
+            onChoice: { choice in
+                Task {
+                    if await turn.answerApproval(choice) {
+                        ChatHaptics.approvalSubmitted(choice, isEnabled: isHapticsEnabled)
+                    }
+                }
+            },
+            onSkipAll: nil,
+            onStop: {
+                Task { await cancelStream() }
+            },
+            onDismissKeyboard: dismissKeyboard,
+            onFootprintChange: { height in
+                clarificationBarHeight = height
+            }
+        )
+        .id(approval.messageId)
+        .padding(.horizontal, 16)
+        .padding(.bottom, composerHeight + 8)
+        .transition(ChatMotion.bottomOverlayTransition(reduceMotion: reduceMotion))
+    }
+
     /// A Hermes session's approval (#1011, #1584): only the host's choices, each answered once,
     /// and Skip all, which turns the session's bypass on and releases this approval.
     private func hermesApprovalInset(
@@ -1193,6 +1313,11 @@ struct ChatView: View {
             .onChange(of: scenePhase) {
                 handleScenePhaseChange(scenePhase)
             }
+            .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { note in
+                // A call or another app taking the audio.
+                guard (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.began.rawValue else { return }
+                viewModel.stopSquaddListening()
+            }
             .onChange(of: NetworkPathMonitor.shared.changeCount) {
                 handleNetworkPathChange()
             }
@@ -1233,6 +1358,10 @@ struct ChatView: View {
             }
             .onChange(of: screenShortcut.map(ObjectIdentifier.init)) {
                 if isOnScreen { ScreenShortcut.shared.offer(screenShortcut, from: viewID) }
+            }
+            // A secret card takes the keyboard from the composer, so a key is typed into the card, never the chat.
+            .onChange(of: Self.squaddSecretCardID(in: viewModel), initial: true) { _, id in
+                if id != nil { composerIsFocused = false }
             }
             .onDisappear {
                 isOnScreen = false
@@ -1348,6 +1477,7 @@ struct ChatView: View {
                     .modifier(SessionScreenModifier(chat: chat))
                     .id(chat.id)
             }
+            .navigationDestination(item: $pushedSquaddThread) { ChatView(squaddThread: $0).id($0.id) }
             .navigationDestination(item: $pushedHermesSessionList) { entry in
                 HermesSessionListView(entry: entry).id(entry.id)
             }
@@ -2020,6 +2150,17 @@ struct ChatView: View {
                 .transition(ChatMotion.bottomOverlayTransition(reduceMotion: reduceMotion))
             } else if let approvalPrompt = viewModel.approvalPrompt {
                 webuiApprovalInset(approvalPrompt, maximumExpandedHeight: maximumExpandedHeight)
+            } else if let squadd = viewModel.squaddTurn, let question = Self.squaddQuestion(in: viewModel) {
+                squaddQuestionInset(question, turn: squadd, maximumExpandedHeight: maximumExpandedHeight)
+            } else if let squadd = viewModel.squaddTurn, let approval = Self.squaddApproval(in: viewModel) {
+                squaddApprovalInset(approval, turn: squadd, maximumExpandedHeight: maximumExpandedHeight)
+            } else if let squadd = viewModel.squaddTurn, let card = Self.squaddCard(in: viewModel) {
+                SquaddCardInset(card: card, turn: squadd, maximumExpandedHeight: maximumExpandedHeight,
+                                onFootprintChange: { clarificationBarHeight = $0 })
+                    .id(card.messageId)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, composerHeight + 8)
+                    .transition(ChatMotion.bottomOverlayTransition(reduceMotion: reduceMotion))
             }
         }
         .zIndex(9)
@@ -2150,6 +2291,8 @@ struct ChatView: View {
     /// inset request.
     private var requestInsetID: String? {
         hermesInsetRequest?.requestID ?? viewModel.clarificationPrompt?.id ?? viewModel.approvalPrompt?.id
+            ?? Self.squaddQuestion(in: viewModel)?.prompt.id ?? Self.squaddApproval(in: viewModel)?.messageId
+            ?? Self.squaddCard(in: viewModel)?.messageId
     }
 
     @ViewBuilder
@@ -2298,7 +2441,7 @@ struct ChatView: View {
 
     /// A Hermes chat's delegated workers (#1140). Nil on the offline cache's copy, which lists none.
     private var delegatedWork: HermesDelegatedWork? {
-        viewModel.isViewingCachedData ? nil : viewModel.hermesActivity?.delegatedWork
+        !HermesBackends.isEnabled || viewModel.isViewingCachedData ? nil : viewModel.hermesActivity?.delegatedWork
     }
 
     /// A bot's chat has no subtitle to tap, since the pill opens its bot.
@@ -2308,8 +2451,8 @@ struct ChatView: View {
     /// until the host names the session's folder, instead of the button arriving a moment later.
     /// A folder Files can't read (not a `local` backend) then takes it away again.
     private var showsFilesLink: Bool {
-        showsFilesButton && (!isHermesSession || browsableHermesWorkspace != nil
-                             || hermesRowWorkspace != nil && viewModel.hermesWorkspace == nil)
+        !isSquaddThread && showsFilesButton && (!isHermesSession || browsableHermesWorkspace != nil
+                                             || hermesRowWorkspace != nil && viewModel.hermesWorkspace == nil)
     }
 
     private var showsGitMenu: Bool { showsGitControls && gitAvailabilityViewModel.hasRepository }
@@ -2424,7 +2567,7 @@ struct ChatView: View {
     /// What ⌘⇧S and the header's Screen button open while this chat is on screen (#1633, #1640): its
     /// card's Screen, except while the chat shows that the host doesn't serve its Profile.
     private var screenShortcut: BotScreenOpener? {
-        viewModel.errorUnserved == nil ? openBotScreen : nil
+        HermesBackends.isEnabled && viewModel.errorUnserved == nil ? openBotScreen : nil
     }
 
     /// The header's Screen button (#1640), last among the trailing actions so the others don't
@@ -2439,7 +2582,7 @@ struct ChatView: View {
     /// A Hermes chat's Screen card (#1632, #1633), while the Bots home or `SessionScreenModifier`
     /// offers its Screen (`openBotScreen`).
     private var botScreenCard: BotScreenCard? {
-        guard let openBotScreen, !viewModel.isViewingCachedData, let use = viewModel.hermesScreenUse else { return nil }
+        guard HermesBackends.isEnabled, let openBotScreen, !viewModel.isViewingCachedData, let use = viewModel.hermesScreenUse else { return nil }
         return BotScreenCard(use: use, open: { openBotScreen(takingOver: false) }, takeOver: { openBotScreen(takingOver: true) })
     }
 
@@ -2516,7 +2659,7 @@ struct ChatView: View {
             },
             attachmentAudio: AttachmentAudioSource(
                 load: { path in await viewModel.attachmentRawData(path: path) },
-                isHost: isHermesSession,
+                isHost: isHermesSession || isSquaddThread,
                 loadKey: viewModel.attachmentLoadKey
             ),
             loadTranscriptMediaImage: { reference in
@@ -2584,6 +2727,8 @@ struct ChatView: View {
             turnOutcome: hermesTurnOutcome,
             screenCard: botScreenCard,
             queuedPrompts: viewModel.queuedPromptMessages,
+            onSteerQueuedPrompt: viewModel.isSquaddThread && !viewModel.isSquaddRoom ? { id in Task { await viewModel.steerQueuedPrompt(id) } } : nil,
+            onDeleteQueuedPrompt: viewModel.isSquaddThread && !viewModel.isSquaddRoom ? { id in Task { await viewModel.deleteQueuedPrompt(id) } } : nil,
             lostTurn: viewModel.lostTurn,
             onDiscardLostTurn: { Task { await viewModel.discardLostTurn() } },
             isCronRun: isCronRun,
@@ -2591,12 +2736,14 @@ struct ChatView: View {
                 UIPasteboard.general.string = text
                 ChatHaptics.copied(isEnabled: isHapticsEnabled)
             },
+            onRemoveQueuedPrompt: viewModel.isSquaddRoom ? { row in Task { await viewModel.cancelSquaddQueuedPrompt(row) } } : nil,
             waitingSend: viewModel.waitingSendMessage,
             onCancelWaitingSend: viewModel.cancelWaitingSend,
             continuity: continuity,
             delegatedWork: delegatedWork,
             onOpenDelegatedWork: openDelegatedWork
         )
+        .environment(viewModel.squaddTurn)
         // Off the main body chain, which is at the type-checker's limit.
         .onChange(of: viewModel.latestRunOutcome) {
             handleLatestRunOutcomeChange(viewModel.latestRunOutcome)
@@ -2989,7 +3136,9 @@ struct ChatView: View {
     /// while Files can read it (#1114), which syncs only through hermex-push (#1236). Without one,
     /// Git stays hidden.
     private func loadInitialGitAvailability() async {
-        let availabilityViewModel = if isHermesSession {
+        let availabilityViewModel = if isSquaddThread {
+            GitWorkspaceAvailabilityViewModel(git: nil)
+        } else if isHermesSession {
             GitWorkspaceAvailabilityViewModel(git: browsableHermesWorkspace == nil ? nil : viewModel.hermesWorkspaceGit)
         } else {
             GitWorkspaceAvailabilityViewModel(session: session, server: server)
@@ -3144,6 +3293,13 @@ struct ChatView: View {
             }
         }
 
+        // A Squadd thread runs `/branch` and `/fork` itself (#20); any other `/` text goes to the agent.
+        if isSquaddThread, submittedContent.quotes.isEmpty, let result = await viewModel.runSquaddSlashCommand(submittedDraft) {
+            handleSlashExecutionResult(result, parsedCommand: nil, submittedDraft: submittedDraft,
+                                       submittedDraftRevision: submittedDraftRevision)
+            return
+        }
+
         // A Hermes chat runs `/` text through its own commands and its host's (#1036); a name
         // neither knows is sent as typed.
         if isHermesSession, submittedContent.quotes.isEmpty,
@@ -3174,7 +3330,7 @@ struct ChatView: View {
         let parsedCommand = SlashCommandExecutor.parse(submittedDraft)?.command
         if submittedContent.quotes.isEmpty,
            submittedDraft.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("/"),
-           !isHermesSession {
+           !isHermesSession, !isSquaddThread {
             // `/clear` wipes the conversation on the server, so it always asks
             // first. The draft stays in the composer until the user confirms.
             // A refusal the app already knows about (cached view, CLI session,
@@ -3409,6 +3565,14 @@ struct ChatView: View {
                     submittedDraftRevision: submittedDraftRevision
                 )
             }
+        case .openedSquaddThread(let chat):
+            pushedSquaddThread = chat
+            if consumesDraft {
+                reconcileConsumedDraft(
+                    ComposerDraftContent(text: submittedDraft, quotes: submittedQuotes),
+                    submittedDraftRevision: submittedDraftRevision
+                )
+            }
         case .openedHermesSession(let chat):
             pushedHermesSession = chat
             if consumesDraft {
@@ -3478,13 +3642,14 @@ struct ChatView: View {
     }
 
     private var draftKey: ChatDraftKey {
-        if let hermesDraftKey = viewModel.hermesDraftKey { return hermesDraftKey }
+        viewModel.hermesDraftKey ?? Self.draftKey(for: session, server: server)
+    }
+
+    /// A webui session's or a Squadd thread's draft key: one per server and session id.
+    static func draftKey(for session: SessionSummary, server: URL) -> ChatDraftKey {
         let normalizedSessionID = session.sessionId?.trimmingCharacters(in: .whitespacesAndNewlines)
         let sessionID = normalizedSessionID.flatMap { $0.isEmpty ? nil : $0 } ?? session.id
-        return .session(
-            server: server,
-            sessionID: sessionID
-        )
+        return .session(server: server, sessionID: sessionID)
     }
 
     /// Records a draft edit the user made, after it lands in `draftMessage`:
@@ -3781,6 +3946,10 @@ struct ChatView: View {
     private func forkFromMessage(_ context: MessageActionContext) async {
         if isHermesSession {
             if let branch = await viewModel.forkHermesSession(from: context) { pushedHermesSession = branch }
+            return
+        }
+        if isSquaddThread {
+            if let fork = await viewModel.forkSquaddThread(from: context) { pushedSquaddThread = fork }
             return
         }
         let session = await viewModel.forkFromMessage(context, modelContext: modelContext)
@@ -4146,6 +4315,7 @@ struct ChatView: View {
 
         switch phase {
         case .background:
+            viewModel.stopSquaddListening()
             if isHermesSession {
                 // The app closes the gateway socket in the background (#902); the turn
                 // runs on, and returning reattaches to it.
@@ -4539,7 +4709,8 @@ struct ChatView: View {
         editDraft = context.copyText
         editContext = context
         let messagesAfter = transcriptMessagesAfter(context)
-        if messagesAfter > 0 {
+        // A Squadd edit discards nothing: the old version stays a version away (#19).
+        if messagesAfter > 0, !isSquaddThread {
             showEditDiscardConfirmation = true
         } else {
             showEditSheet = true
@@ -4830,7 +5001,7 @@ private enum PastedFileError: LocalizedError {
 private extension SlashCommandExecutionResult {
     var isSuccessfulSubmission: Bool {
         switch self {
-        case .executed, .openedSession, .openedHermesSession, .replacedHermesSession, .openedHermesSessionList:
+        case .executed, .openedSession, .openedHermesSession, .replacedHermesSession, .openedHermesSessionList, .openedSquaddThread:
             true
         case .sendAsMessage, .unsupported, .needsSubArg, .notDelivered, .prefill:
             false

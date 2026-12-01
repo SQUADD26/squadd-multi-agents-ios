@@ -7,10 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5D3100000000000000000015 /* SquaddLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3100000000000000000004 /* SquaddLiveActivityTests.swift */; };
+		5D3100000000000000000014 /* SquaddBotLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3100000000000000000003 /* SquaddBotLiveActivityWidget.swift */; };
+		5D3100000000000000000013 /* SquaddLiveActivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3100000000000000000002 /* SquaddLiveActivities.swift */; };
+		5D3100000000000000000011 /* SquaddBotActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3100000000000000000001 /* SquaddBotActivity.swift */; };
+		5D3100000000000000000012 /* SquaddBotActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3100000000000000000001 /* SquaddBotActivity.swift */; };
+		5D0A30000000000000000041 /* SquaddPushTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A30000000000000000040 /* SquaddPushTests.swift */; };
+		5D0A30000000000000000031 /* SquaddPushSettingsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A30000000000000000030 /* SquaddPushSettingsPage.swift */; };
+		5D0A30000000000000000021 /* SquaddPushRegistrar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A30000000000000000020 /* SquaddPushRegistrar.swift */; };
+		5D0A30000000000000000011 /* SquaddPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A30000000000000000010 /* SquaddPush.swift */; };
 		A15740000000000000000002 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A15740000000000000000001 /* AppIcon.icon */; };
-		D14090000000000000000014 /* ProviderLimitsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D14090000000000000000003 /* ProviderLimitsWidget.swift */; };
 		D14090000000000000000011 /* ProviderLimitsSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D14090000000000000000001 /* ProviderLimitsSnapshot.swift */; };
-		D14090000000000000000012 /* ProviderLimitsSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D14090000000000000000001 /* ProviderLimitsSnapshot.swift */; };
 		D14090000000000000000013 /* ProviderLimitsPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = D14090000000000000000002 /* ProviderLimitsPublisher.swift */; };
 		D14090000000000000000015 /* ProviderLimitsSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D14090000000000000000004 /* ProviderLimitsSnapshotTests.swift */; };
 		D16430000000000000000011 /* BotWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16430000000000000000001 /* BotWidgetSnapshot.swift */; };
@@ -19,6 +26,7 @@
 		D16430000000000000000014 /* BotWidgetIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16430000000000000000002 /* BotWidgetIntent.swift */; };
 		D16430000000000000000015 /* BotWidgetPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16430000000000000000003 /* BotWidgetPublisher.swift */; };
 		D16430000000000000000016 /* BotWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16430000000000000000004 /* BotWidget.swift */; };
+		5D3100000000000000000016 /* BotWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16430000000000000000004 /* BotWidget.swift */; };
 		D16430000000000000000017 /* BotWidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16430000000000000000005 /* BotWidgetTests.swift */; };
 		E1582000000000000000A009 /* HermesPluginCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1582000000000000000A010 /* HermesPluginCatalog.swift */; };
 		E1582000000000000000A011 /* PluginInstallSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1582000000000000000A012 /* PluginInstallSheet.swift */; };
@@ -85,6 +93,7 @@
 		1A2B3C4D5E6F700000000001 /* HermesMobileApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F700000000011 /* HermesMobileApp.swift */; };
 		1A2B3C4D5E6F700000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F700000000012 /* ContentView.swift */; };
 		1A2B3C4D5E6F700000000338 /* HermexAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F700000000337 /* HermexAppIntents.swift */; };
+		27A1E0000000000000000102 /* SquaddAgentIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27A1E0000000000000000002 /* SquaddAgentIntents.swift */; };
 		1A2B3C4D5E6F700000000343 /* ProfileEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F700000000342 /* ProfileEntity.swift */; };
 		1A2B3C4D5E6F700000000341 /* AppIntentNewChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F700000000340 /* AppIntentNewChatTests.swift */; };
 		1A2B3C4D5E6F700000000345 /* AppIntentNewChatInProfileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F700000000344 /* AppIntentNewChatInProfileTests.swift */; };
@@ -102,6 +111,62 @@
 		1A2B3C4D5E6F7000000000A0 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F7000000000B0 /* KeychainStore.swift */; };
 		1A2B3C4D5E6F7000000000A1 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F7000000000B1 /* AuthManager.swift */; };
 		FE4E43ABAB3A416FA881C6C8 /* AuthManager+MoveToHermes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0258EA266C5141C2B253F58E /* AuthManager+MoveToHermes.swift */; };
+		5D0ADD000000000000000101 /* AuthManager+Squadd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADD000000000000000001 /* AuthManager+Squadd.swift */; };
+		5D0ADD000000000000000102 /* SquaddModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADD000000000000000002 /* SquaddModels.swift */; };
+		5D0B11000000000000000101 /* SquaddChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B11000000000000000001 /* SquaddChat.swift */; };
+		5D0B21000000000000000101 /* SquaddCompanionClient+Rooms.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B21000000000000000001 /* SquaddCompanionClient+Rooms.swift */; };
+		5D0ADE280000000000001201 /* SquaddConnectorModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000001200 /* SquaddConnectorModels.swift */; };
+		5D0ADE280000000000000201 /* SquaddSettingsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000000200 /* SquaddSettingsModels.swift */; };
+		5D0ADD000000000000000103 /* SquaddCompanionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADD000000000000000003 /* SquaddCompanionClient.swift */; };
+		5D0A09000000000000000101 /* SquaddEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A09000000000000000001 /* SquaddEndpoint.swift */; };
+		5D0ADE280000000000001101 /* SquaddCompanionClient+Connectors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000001100 /* SquaddCompanionClient+Connectors.swift */; };
+		5D0ADE280000000000000101 /* SquaddCompanionClient+Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000000100 /* SquaddCompanionClient+Settings.swift */; };
+		5D0ADD000000000000000104 /* SquaddAgentListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADD000000000000000004 /* SquaddAgentListModel.swift */; };
+		33B0E0000000000000000101 /* SquaddPresence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33B0E0000000000000000001 /* SquaddPresence.swift */; };
+		5D2200000000000000000102 /* SquaddAgentEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D2200000000000000000002 /* SquaddAgentEditorView.swift */; };
+		5D2200000000000000000101 /* SquaddAgentEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D2200000000000000000001 /* SquaddAgentEditor.swift */; };
+		27A1E0000000000000000101 /* SquaddThreadLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27A1E0000000000000000001 /* SquaddThreadLink.swift */; };
+		5D0ADD000000000000000105 /* SquaddServerHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADD000000000000000005 /* SquaddServerHome.swift */; };
+		5D0A09000000000000000102 /* SquaddRouteFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A09000000000000000002 /* SquaddRouteFinder.swift */; };
+		5D0ADE280000000000001401 /* SquaddConnectorsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000001400 /* SquaddConnectorsView.swift */; };
+		5D0A16000000000000000102 /* SquaddCardInset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A16000000000000000002 /* SquaddCardInset.swift */; };
+		5D0ADE280000000000001301 /* SquaddConnectorsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000001300 /* SquaddConnectorsModel.swift */; };
+		5D0ADE280000000000000501 /* SquaddTeamMemoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000000500 /* SquaddTeamMemoryViews.swift */; };
+		5D0ADE280000000000000401 /* SquaddSettingsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000000400 /* SquaddSettingsViews.swift */; };
+		5D0ADE280000000000000301 /* SquaddSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000000300 /* SquaddSettingsModel.swift */; };
+		5D0ADD000000000000000106 /* SquaddPairingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADD000000000000000006 /* SquaddPairingViews.swift */; };
+		5D0A08000000000000000101 /* SquaddPairingInvite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A08000000000000000001 /* SquaddPairingInvite.swift */; };
+		5D0E2E000000000000000101 /* SquaddE2E.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0E2E000000000000000001 /* SquaddE2E.swift */; };
+		5D0E2E010000000000000101 /* SquaddYamux.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0E2E010000000000000001 /* SquaddYamux.swift */; };
+		5D0E2E020000000000000101 /* SquaddE2ETunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0E2E020000000000000001 /* SquaddE2ETunnel.swift */; };
+		5D0E2E030000000000000101 /* SquaddE2ESession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0E2E030000000000000001 /* SquaddE2ESession.swift */; };
+		5D0E2E040000000000000101 /* SquaddRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0E2E040000000000000001 /* SquaddRelay.swift */; };
+		5D0E2E090000000000000101 /* SquaddE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0E2E090000000000000001 /* SquaddE2ETests.swift */; };
+		5D0E2E100000000000000101 /* SquaddRelayLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0E2E100000000000000001 /* SquaddRelayLiveTests.swift */; };
+		5D0A16000000000000000101 /* SquaddCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A16000000000000000001 /* SquaddCards.swift */; };
+		5D0A08000000000000000102 /* SquaddPairView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A08000000000000000002 /* SquaddPairView.swift */; };
+		5D0A08000000000000000103 /* SquaddPairingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A08000000000000000003 /* SquaddPairingTests.swift */; };
+		5D0A08000000000000000104 /* SquaddPairingLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A08000000000000000004 /* SquaddPairingLiveTests.swift */; };
+		5D0A09000000000000000103 /* SquaddRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A09000000000000000003 /* SquaddRouteTests.swift */; };
+		5D0ADD000000000000000107 /* SquaddCompanionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADD000000000000000007 /* SquaddCompanionTests.swift */; };
+		33B0E0000000000000000102 /* SquaddPresenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33B0E0000000000000000002 /* SquaddPresenceTests.swift */; };
+		27A1E0000000000000000103 /* SquaddThreadLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27A1E0000000000000000003 /* SquaddThreadLinkTests.swift */; };
+		5D0ADE280000000000001501 /* SquaddConnectorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000001500 /* SquaddConnectorsTests.swift */; };
+		5D0ADE280000000000000601 /* SquaddSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0ADE280000000000000600 /* SquaddSettingsTests.swift */; };
+		5D2200000000000000000103 /* SquaddAgentEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D2200000000000000000003 /* SquaddAgentEditorTests.swift */; };
+		5D0B11000000000000000102 /* SquaddChatTurnCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B11000000000000000002 /* SquaddChatTurnCoordinator.swift */; };
+		32A1E0000000000000001001 /* SquaddNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32A1E0000000000000000001 /* SquaddNotifications.swift */; };
+		32A1E0000000000000001002 /* SquaddNotificationsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32A1E0000000000000000002 /* SquaddNotificationsModel.swift */; };
+		32A1E0000000000000001003 /* SquaddNotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32A1E0000000000000000003 /* SquaddNotificationsView.swift */; };
+		32A1E0000000000000001004 /* SquaddNotificationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32A1E0000000000000000004 /* SquaddNotificationsTests.swift */; };
+		5D0B21000000000000000102 /* SquaddRoomViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B21000000000000000002 /* SquaddRoomViews.swift */; };
+		26A1E0000000000000000101 /* SquaddSlashCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26A1E0000000000000000001 /* SquaddSlashCommands.swift */; };
+		5D0B11000000000000000103 /* SquaddChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B11000000000000000003 /* SquaddChatTests.swift */; };
+		5D0B21000000000000000103 /* SquaddRoomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B21000000000000000003 /* SquaddRoomTests.swift */; };
+		5D0B19A00000000000000002 /* SquaddVersionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B19A00000000000000001 /* SquaddVersionsTests.swift */; };
+		5D0B20A00000000000000002 /* SquaddForkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B20A00000000000000001 /* SquaddForkTests.swift */; };
+		5D0B20B00000000000000002 /* SquaddUndoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B20B00000000000000001 /* SquaddUndoTests.swift */; };
+		5D0B11000000000000000104 /* SquaddChatLivePhotoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0B11000000000000000004 /* SquaddChatLivePhotoTests.swift */; };
 		C0DE88500000000000000001 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE88500000000000000002 /* AppLock.swift */; };
 		C0DE88500000000000000005 /* AppLockWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE88500000000000000006 /* AppLockWindow.swift */; };
 		1A2B3C4D5E6F7000000000A2 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F7000000000B2 /* APIClient.swift */; };
@@ -246,10 +311,10 @@
 		139700000000000000000005 /* DiagnosticsLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139700000000000000000006 /* DiagnosticsLogTests.swift */; };
 		E1015000000000000000A005 /* HermesChatSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1015000000000000000A006 /* HermesChatSettingsTests.swift */; };
 		141100000000000000000004 /* SettingsAcknowledgementsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 141100000000000000000003 /* SettingsAcknowledgementsTests.swift */; };
+		5A0D0000000000000000B002 /* BrandPhotoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0D0000000000000000B001 /* BrandPhotoTests.swift */; };
 		E1014000000000000000A003 /* HermesChatLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1014000000000000000A004 /* HermesChatLiveActivityTests.swift */; };
 		532000000000000000000003 /* RatingPromptTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532000000000000000000004 /* RatingPromptTests.swift */; };
 		531000000000000000000201 /* SessionListCardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531000000000000000000202 /* SessionListCardTests.swift */; };
-		C66200000000000000000005 /* UsageReportsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C66200000000000000000006 /* UsageReportsTests.swift */; };
 		870000000000000000000201 /* HitchMeterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870000000000000000000202 /* HitchMeterTests.swift */; };
 		C22600000000000000000001 /* ScriptedSSEStreamFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22600000000000000000002 /* ScriptedSSEStreamFixture.swift */; };
 		C14040000000000000000001 /* TestWaits.swift in Sources */ = {isa = PBXBuildFile; fileRef = C14040000000000000000002 /* TestWaits.swift */; };
@@ -355,6 +420,7 @@
 		1A2B3C4D5E6F7000000000ED /* CachedMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F7000000000EF /* CachedMessage.swift */; };
 		1A2B3C4D5E6F7000000000F1 /* CacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F7000000000F3 /* CacheStore.swift */; };
 		E1054000000000000000A001 /* CacheStore+Hermes.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1054000000000000000A002 /* CacheStore+Hermes.swift */; };
+		E0034000000000000000A001 /* CacheStore+Squadd.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0034000000000000000A002 /* CacheStore+Squadd.swift */; };
 		1A2B3C4D5E6F7000000000F2 /* CacheStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F7000000000F4 /* CacheStoreTests.swift */; };
 		C28702000000000000000001 /* ChatDraftStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28702000000000000000002 /* ChatDraftStore.swift */; };
 		C28702000000000000000003 /* ChatDraftStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28702000000000000000004 /* ChatDraftStoreTests.swift */; };
@@ -372,7 +438,6 @@
 		139700000000000000000001 /* DiagnosticsLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139700000000000000000002 /* DiagnosticsLog.swift */; };
 		139700000000000000000003 /* SettingsDiagnosticsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139700000000000000000004 /* SettingsDiagnosticsPage.swift */; };
 		125200000000000000000006 /* SettingsAboutPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125200000000000000000005 /* SettingsAboutPage.swift */; };
-		C66200000000000000000003 /* SettingsUsageReportsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C66200000000000000000004 /* SettingsUsageReportsPage.swift */; };
 		141100000000000000000002 /* SettingsAcknowledgementsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 141100000000000000000001 /* SettingsAcknowledgementsPage.swift */; };
 		125200000000000000000008 /* SettingsNotificationsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125200000000000000000007 /* SettingsNotificationsPage.swift */; };
 		12520000000000000000000A /* SettingsServerPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125200000000000000000009 /* SettingsServerPage.swift */; };
@@ -384,10 +449,12 @@
 		E1075000000000000000A005 /* HermesUpdateCallout.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1075000000000000000A006 /* HermesUpdateCallout.swift */; };
 		E1075000000000000000A003 /* HermesUpdateMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1075000000000000000A004 /* HermesUpdateMachine.swift */; };
 		1A2B3C4D5E6F7000000000F8 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F7000000000F9 /* AppConfig.swift */; };
+		C0030000000000000000F001 /* HermesBackends.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0030000000000000000F002 /* HermesBackends.swift */; };
+		C0030000000000000000F003 /* HermesBackends.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0030000000000000000F002 /* HermesBackends.swift */; };
+		C0030000000000000000F004 /* HermesBackendsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0030000000000000000F005 /* HermesBackendsTests.swift */; };
 		532000000000000000000001 /* RatingPromptState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532000000000000000000002 /* RatingPromptState.swift */; };
 		5320000000000000000000D1 /* DevAutoLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5320000000000000000000D2 /* DevAutoLogin.swift */; };
 		531000000000000000000001 /* SessionListCardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531000000000000000000002 /* SessionListCardState.swift */; };
-		C66200000000000000000001 /* UsageReports.swift in Sources */ = {isa = PBXBuildFile; fileRef = C66200000000000000000002 /* UsageReports.swift */; };
 		870000000000000000000001 /* PerformanceSignposts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870000000000000000000002 /* PerformanceSignposts.swift */; };
 		870000000000000000000003 /* HitchMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870000000000000000000004 /* HitchMeter.swift */; };
 		B14050000000000000000001 /* RenderProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = B14050000000000000000002 /* RenderProbe.swift */; };
@@ -785,8 +852,15 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5D3100000000000000000004 /* SquaddLiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddLiveActivityTests.swift; sourceTree = "<group>"; };
+		5D3100000000000000000003 /* SquaddBotLiveActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddBotLiveActivityWidget.swift; sourceTree = "<group>"; };
+		5D3100000000000000000002 /* SquaddLiveActivities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddLiveActivities.swift; sourceTree = "<group>"; };
+		5D3100000000000000000001 /* SquaddBotActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddBotActivity.swift; sourceTree = "<group>"; };
+		5D0A30000000000000000040 /* SquaddPushTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddPushTests.swift; sourceTree = "<group>"; };
+		5D0A30000000000000000030 /* SquaddPushSettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddPushSettingsPage.swift"; sourceTree = "<group>"; };
+		5D0A30000000000000000020 /* SquaddPushRegistrar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddPushRegistrar.swift; sourceTree = "<group>"; };
+		5D0A30000000000000000010 /* SquaddPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddPush.swift"; sourceTree = "<group>"; };
 		A15740000000000000000001 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
-		D14090000000000000000003 /* ProviderLimitsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderLimitsWidget.swift; sourceTree = "<group>"; };
 		D14090000000000000000001 /* ProviderLimitsSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderLimitsSnapshot.swift; sourceTree = "<group>"; };
 		D14090000000000000000002 /* ProviderLimitsPublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderLimitsPublisher.swift; sourceTree = "<group>"; };
 		D14090000000000000000004 /* ProviderLimitsSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderLimitsSnapshotTests.swift; sourceTree = "<group>"; };
@@ -847,6 +921,7 @@
 		1A2B3C4D5E6F700000000011 /* HermesMobileApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesMobileApp.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F700000000012 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F700000000337 /* HermexAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermexAppIntents.swift; sourceTree = "<group>"; };
+		27A1E0000000000000000002 /* SquaddAgentIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddAgentIntents.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F700000000342 /* ProfileEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEntity.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F700000000340 /* AppIntentNewChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntentNewChatTests.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F700000000344 /* AppIntentNewChatInProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntentNewChatInProfileTests.swift; sourceTree = "<group>"; };
@@ -865,6 +940,62 @@
 		A4790000000000000000F006 /* PushRegistrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushRegistrationTests.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F7000000000B1 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
 		0258EA266C5141C2B253F58E /* AuthManager+MoveToHermes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthManager+MoveToHermes.swift"; sourceTree = "<group>"; };
+		5D0ADD000000000000000001 /* AuthManager+Squadd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthManager+Squadd.swift"; sourceTree = "<group>"; };
+		5D0ADD000000000000000002 /* SquaddModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddModels.swift"; sourceTree = "<group>"; };
+		5D0B11000000000000000001 /* SquaddChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddChat.swift"; sourceTree = "<group>"; };
+		5D0B21000000000000000001 /* SquaddCompanionClient+Rooms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddCompanionClient+Rooms.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000001200 /* SquaddConnectorModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddConnectorModels.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000000200 /* SquaddSettingsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddSettingsModels.swift"; sourceTree = "<group>"; };
+		5D0ADD000000000000000003 /* SquaddCompanionClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddCompanionClient.swift"; sourceTree = "<group>"; };
+		5D0A09000000000000000001 /* SquaddEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddEndpoint.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000001100 /* SquaddCompanionClient+Connectors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddCompanionClient+Connectors.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000000100 /* SquaddCompanionClient+Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddCompanionClient+Settings.swift"; sourceTree = "<group>"; };
+		5D0ADD000000000000000004 /* SquaddAgentListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddAgentListModel.swift"; sourceTree = "<group>"; };
+		33B0E0000000000000000001 /* SquaddPresence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddPresence.swift"; sourceTree = "<group>"; };
+		5D2200000000000000000002 /* SquaddAgentEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddAgentEditorView.swift"; sourceTree = "<group>"; };
+		5D2200000000000000000001 /* SquaddAgentEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddAgentEditor.swift"; sourceTree = "<group>"; };
+		27A1E0000000000000000001 /* SquaddThreadLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddThreadLink.swift"; sourceTree = "<group>"; };
+		5D0ADD000000000000000005 /* SquaddServerHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddServerHome.swift"; sourceTree = "<group>"; };
+		5D0A09000000000000000002 /* SquaddRouteFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddRouteFinder.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000001400 /* SquaddConnectorsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddConnectorsView.swift"; sourceTree = "<group>"; };
+		5D0A16000000000000000002 /* SquaddCardInset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddCardInset.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000001300 /* SquaddConnectorsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddConnectorsModel.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000000500 /* SquaddTeamMemoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddTeamMemoryViews.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000000400 /* SquaddSettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddSettingsViews.swift"; sourceTree = "<group>"; };
+		5D0ADE280000000000000300 /* SquaddSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddSettingsModel.swift"; sourceTree = "<group>"; };
+		5D0ADD000000000000000006 /* SquaddPairingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddPairingViews.swift"; sourceTree = "<group>"; };
+		5D0A08000000000000000001 /* SquaddPairingInvite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddPairingInvite.swift"; sourceTree = "<group>"; };
+		5D0E2E000000000000000001 /* SquaddE2E.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddE2E.swift"; sourceTree = "<group>"; };
+		5D0E2E010000000000000001 /* SquaddYamux.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddYamux.swift"; sourceTree = "<group>"; };
+		5D0E2E020000000000000001 /* SquaddE2ETunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddE2ETunnel.swift"; sourceTree = "<group>"; };
+		5D0E2E030000000000000001 /* SquaddE2ESession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddE2ESession.swift"; sourceTree = "<group>"; };
+		5D0E2E040000000000000001 /* SquaddRelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddRelay.swift"; sourceTree = "<group>"; };
+		5D0E2E090000000000000001 /* SquaddE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddE2ETests.swift; sourceTree = "<group>"; };
+		5D0E2E100000000000000001 /* SquaddRelayLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddRelayLiveTests.swift; sourceTree = "<group>"; };
+		5D0A16000000000000000001 /* SquaddCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddCards.swift"; sourceTree = "<group>"; };
+		5D0A08000000000000000002 /* SquaddPairView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddPairView.swift"; sourceTree = "<group>"; };
+		5D0A08000000000000000003 /* SquaddPairingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddPairingTests.swift; sourceTree = "<group>"; };
+		5D0A08000000000000000004 /* SquaddPairingLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddPairingLiveTests.swift; sourceTree = "<group>"; };
+		5D0A09000000000000000003 /* SquaddRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddRouteTests.swift; sourceTree = "<group>"; };
+		5D0ADD000000000000000007 /* SquaddCompanionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddCompanionTests.swift; sourceTree = "<group>"; };
+		33B0E0000000000000000002 /* SquaddPresenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddPresenceTests.swift; sourceTree = "<group>"; };
+		27A1E0000000000000000003 /* SquaddThreadLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddThreadLinkTests.swift; sourceTree = "<group>"; };
+		5D0ADE280000000000001500 /* SquaddConnectorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddConnectorsTests.swift; sourceTree = "<group>"; };
+		5D0ADE280000000000000600 /* SquaddSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddSettingsTests.swift; sourceTree = "<group>"; };
+		5D2200000000000000000003 /* SquaddAgentEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddAgentEditorTests.swift; sourceTree = "<group>"; };
+		5D0B11000000000000000002 /* SquaddChatTurnCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddChatTurnCoordinator.swift"; sourceTree = "<group>"; };
+		32A1E0000000000000000001 /* SquaddNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddNotifications.swift"; sourceTree = "<group>"; };
+		32A1E0000000000000000002 /* SquaddNotificationsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddNotificationsModel.swift"; sourceTree = "<group>"; };
+		32A1E0000000000000000003 /* SquaddNotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddNotificationsView.swift"; sourceTree = "<group>"; };
+		32A1E0000000000000000004 /* SquaddNotificationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddNotificationsTests.swift; sourceTree = "<group>"; };
+		5D0B21000000000000000002 /* SquaddRoomViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddRoomViews.swift"; sourceTree = "<group>"; };
+		26A1E0000000000000000001 /* SquaddSlashCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Squadd/SquaddSlashCommands.swift"; sourceTree = "<group>"; };
+		5D0B11000000000000000003 /* SquaddChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddChatTests.swift; sourceTree = "<group>"; };
+		5D0B21000000000000000003 /* SquaddRoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddRoomTests.swift; sourceTree = "<group>"; };
+		5D0B19A00000000000000001 /* SquaddVersionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddVersionsTests.swift; sourceTree = "<group>"; };
+		5D0B20A00000000000000001 /* SquaddForkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddForkTests.swift; sourceTree = "<group>"; };
+		5D0B20B00000000000000001 /* SquaddUndoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddUndoTests.swift; sourceTree = "<group>"; };
+		5D0B11000000000000000004 /* SquaddChatLivePhotoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquaddChatLivePhotoTests.swift; sourceTree = "<group>"; };
 		C0DE88500000000000000002 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
 		C0DE88500000000000000006 /* AppLockWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockWindow.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F7000000000B2 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
@@ -1009,10 +1140,10 @@
 		139700000000000000000006 /* DiagnosticsLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsLogTests.swift; sourceTree = "<group>"; };
 		E1015000000000000000A006 /* HermesChatSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesChatSettingsTests.swift; sourceTree = "<group>"; };
 		141100000000000000000003 /* SettingsAcknowledgementsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAcknowledgementsTests.swift; sourceTree = "<group>"; };
+		5A0D0000000000000000B001 /* BrandPhotoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandPhotoTests.swift; sourceTree = "<group>"; };
 		E1014000000000000000A004 /* HermesChatLiveActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesChatLiveActivityTests.swift; sourceTree = "<group>"; };
 		532000000000000000000004 /* RatingPromptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingPromptTests.swift; sourceTree = "<group>"; };
 		531000000000000000000202 /* SessionListCardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListCardTests.swift; sourceTree = "<group>"; };
-		C66200000000000000000006 /* UsageReportsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageReportsTests.swift; sourceTree = "<group>"; };
 		870000000000000000000202 /* HitchMeterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HitchMeterTests.swift; sourceTree = "<group>"; };
 		C22600000000000000000002 /* ScriptedSSEStreamFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptedSSEStreamFixture.swift; sourceTree = "<group>"; };
 		C14040000000000000000002 /* TestWaits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestWaits.swift; sourceTree = "<group>"; };
@@ -1118,6 +1249,7 @@
 		1A2B3C4D5E6F7000000000EF /* CachedMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedMessage.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F7000000000F3 /* CacheStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheStore.swift; sourceTree = "<group>"; };
 		E1054000000000000000A002 /* CacheStore+Hermes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CacheStore+Hermes.swift"; sourceTree = "<group>"; };
+		E0034000000000000000A002 /* CacheStore+Squadd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CacheStore+Squadd.swift"; sourceTree = "<group>"; };
 		1A2B3C4D5E6F7000000000F4 /* CacheStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheStoreTests.swift; sourceTree = "<group>"; };
 		C28702000000000000000002 /* ChatDraftStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDraftStore.swift; sourceTree = "<group>"; };
 		C28702000000000000000004 /* ChatDraftStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDraftStoreTests.swift; sourceTree = "<group>"; };
@@ -1135,7 +1267,6 @@
 		139700000000000000000002 /* DiagnosticsLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsLog.swift; sourceTree = "<group>"; };
 		139700000000000000000004 /* SettingsDiagnosticsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDiagnosticsPage.swift; sourceTree = "<group>"; };
 		125200000000000000000005 /* SettingsAboutPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAboutPage.swift; sourceTree = "<group>"; };
-		C66200000000000000000004 /* SettingsUsageReportsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsUsageReportsPage.swift; sourceTree = "<group>"; };
 		141100000000000000000001 /* SettingsAcknowledgementsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAcknowledgementsPage.swift; sourceTree = "<group>"; };
 		125200000000000000000007 /* SettingsNotificationsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotificationsPage.swift; sourceTree = "<group>"; };
 		125200000000000000000009 /* SettingsServerPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsServerPage.swift; sourceTree = "<group>"; };
@@ -1147,10 +1278,11 @@
 		E1075000000000000000A006 /* HermesUpdateCallout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesUpdateCallout.swift; sourceTree = "<group>"; };
 		E1075000000000000000A004 /* HermesUpdateMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesUpdateMachine.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F7000000000F9 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		C0030000000000000000F002 /* HermesBackends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesBackends.swift; sourceTree = "<group>"; };
+		C0030000000000000000F005 /* HermesBackendsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesBackendsTests.swift; sourceTree = "<group>"; };
 		532000000000000000000002 /* RatingPromptState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingPromptState.swift; sourceTree = "<group>"; };
 		5320000000000000000000D2 /* DevAutoLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevAutoLogin.swift; sourceTree = "<group>"; };
 		531000000000000000000002 /* SessionListCardState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListCardState.swift; sourceTree = "<group>"; };
-		C66200000000000000000002 /* UsageReports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageReports.swift; sourceTree = "<group>"; };
 		870000000000000000000002 /* PerformanceSignposts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceSignposts.swift; sourceTree = "<group>"; };
 		870000000000000000000004 /* HitchMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HitchMeter.swift; sourceTree = "<group>"; };
 		B14050000000000000000002 /* RenderProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderProbe.swift; sourceTree = "<group>"; };
@@ -1736,10 +1868,10 @@
 					139600000000000000000004 /* SupportReportTests.swift */,
 					139700000000000000000006 /* DiagnosticsLogTests.swift */,
 					141100000000000000000003 /* SettingsAcknowledgementsTests.swift */,
+					5A0D0000000000000000B001 /* BrandPhotoTests.swift */,
 					E1014000000000000000A004 /* HermesChatLiveActivityTests.swift */,
 				532000000000000000000004 /* RatingPromptTests.swift */,
 				531000000000000000000202 /* SessionListCardTests.swift */,
-				C66200000000000000000006 /* UsageReportsTests.swift */,
 				870000000000000000000202 /* HitchMeterTests.swift */,
 					C04800000000000000000004 /* ChatAttachmentCoordinatorTests.swift */,
 					C0GATE000000000000000002 /* ChatComposerSendGateTests.swift */,
@@ -1751,6 +1883,7 @@
 				C13730000000000000000003 /* DelayedStatusTests.swift */,
 				C03900000000000000000019 /* SessionRowAttentionStateTests.swift */,
 				A10900000000000000000012 /* SessionNavigationStateTests.swift */,
+				C0030000000000000000F005 /* HermesBackendsTests.swift */,
 				E1046000000000000000A006 /* HermesSessionListTests.swift */,
 				E1048000000000000000A004 /* HermesSessionActionsTests.swift */,
 				E1052000000000000000A004 /* HermesProjectsTests.swift */,
@@ -1862,6 +1995,26 @@
 				B5A100000000000000000016 /* SharedDraftStoreTests.swift */,
 				B5A100000000000000000019 /* ShareInputReaderTests.swift */,
 				B5A100000000000000000061 /* AuthManagerStateTests.swift */,
+				5D0ADD000000000000000007 /* SquaddCompanionTests.swift */,
+				33B0E0000000000000000002 /* SquaddPresenceTests.swift */,
+				27A1E0000000000000000003 /* SquaddThreadLinkTests.swift */,
+				5D0A08000000000000000003 /* SquaddPairingTests.swift */,
+				5D0E2E090000000000000001 /* SquaddE2ETests.swift */,
+				5D0E2E100000000000000001 /* SquaddRelayLiveTests.swift */,
+				5D0A08000000000000000004 /* SquaddPairingLiveTests.swift */,
+				5D0A09000000000000000003 /* SquaddRouteTests.swift */,
+				5D0ADE280000000000001500 /* SquaddConnectorsTests.swift */,
+				5D0ADE280000000000000600 /* SquaddSettingsTests.swift */,
+				5D2200000000000000000003 /* SquaddAgentEditorTests.swift */,
+				5D0A30000000000000000040 /* SquaddPushTests.swift */,
+				5D3100000000000000000004 /* SquaddLiveActivityTests.swift */,
+				5D0B11000000000000000003 /* SquaddChatTests.swift */,
+				32A1E0000000000000000004 /* SquaddNotificationsTests.swift */,
+				5D0B21000000000000000003 /* SquaddRoomTests.swift */,
+				5D0B19A00000000000000001 /* SquaddVersionsTests.swift */,
+				5D0B20A00000000000000001 /* SquaddForkTests.swift */,
+				5D0B20B00000000000000001 /* SquaddUndoTests.swift */,
+				5D0B11000000000000000004 /* SquaddChatLivePhotoTests.swift */,
 				B5A1000000000000000FA002 /* TestHostStateGuard.swift */,
 				B5A220000000000000000006 /* ChatMarkerMessageClassifierTests.swift */,
 				D1FF76200000000000000003 /* MarkdownDiffFormatterTests.swift */,
@@ -1890,6 +2043,7 @@
 				559000000000000000000015 /* PushNotificationRouter.swift */,
 				A4790000000000000000F003 /* PushRelayClient.swift */,
 				A4790000000000000000F004 /* PushRegistrar.swift */,
+				5D0A30000000000000000020 /* SquaddPushRegistrar.swift */,
 				A4790000000000000000F005 /* PushAppDelegate.swift */,
 			);
 			path = Push;
@@ -1900,6 +2054,7 @@
 			children = (
 				1A2B3C4D5E6F7000000000B1 /* AuthManager.swift */,
 				0258EA266C5141C2B253F58E /* AuthManager+MoveToHermes.swift */,
+				5D0ADD000000000000000001 /* AuthManager+Squadd.swift */,
 				C0DE88500000000000000002 /* AppLock.swift */,
 				C0DE88500000000000000006 /* AppLockWindow.swift */,
 				1A2B3C4D5E6F7000000000B0 /* KeychainStore.swift */,
@@ -1966,6 +2121,24 @@
 				1A2B3C4D5E6F7000000000B3 /* APIError.swift */,
 				C04400000000000000000002 /* CacheFallbackPolicy.swift */,
 				C86900000000000000000002 /* NetworkPathMonitor.swift */,
+				5D0ADD000000000000000002 /* SquaddModels.swift */,
+				5D0B11000000000000000001 /* SquaddChat.swift */,
+				32A1E0000000000000000001 /* SquaddNotifications.swift */,
+				5D0B21000000000000000001 /* SquaddCompanionClient+Rooms.swift */,
+				5D0ADE280000000000001200 /* SquaddConnectorModels.swift */,
+				5D0ADE280000000000000200 /* SquaddSettingsModels.swift */,
+				5D0ADD000000000000000003 /* SquaddCompanionClient.swift */,
+				5D0A30000000000000000010 /* SquaddPush.swift */,
+				5D0A09000000000000000001 /* SquaddEndpoint.swift */,
+				5D0A08000000000000000001 /* SquaddPairingInvite.swift */,
+				5D0E2E000000000000000001 /* SquaddE2E.swift */,
+				5D0E2E010000000000000001 /* SquaddYamux.swift */,
+				5D0E2E020000000000000001 /* SquaddE2ETunnel.swift */,
+				5D0E2E030000000000000001 /* SquaddE2ESession.swift */,
+				5D0E2E040000000000000001 /* SquaddRelay.swift */,
+				5D0A16000000000000000001 /* SquaddCards.swift */,
+				5D0ADE280000000000001100 /* SquaddCompanionClient+Connectors.swift */,
+				5D0ADE280000000000000100 /* SquaddCompanionClient+Settings.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -2079,6 +2252,27 @@
 				1A2B3C4D5E6F70000000206 /* Memory */,
 				B50E1CE3A8912B92B1924714 /* Insights */,
 				C1490000000000000000000D /* Kanban */,
+				5D0ADD000000000000000004 /* SquaddAgentListModel.swift */,
+				33B0E0000000000000000001 /* SquaddPresence.swift */,
+				27A1E0000000000000000001 /* SquaddThreadLink.swift */,
+				5D2200000000000000000002 /* SquaddAgentEditorView.swift */,
+				5D2200000000000000000001 /* SquaddAgentEditor.swift */,
+				5D0B11000000000000000002 /* SquaddChatTurnCoordinator.swift */,
+				5D0B21000000000000000002 /* SquaddRoomViews.swift */,
+				26A1E0000000000000000001 /* SquaddSlashCommands.swift */,
+				32A1E0000000000000000003 /* SquaddNotificationsView.swift */,
+				32A1E0000000000000000002 /* SquaddNotificationsModel.swift */,
+				5D0ADD000000000000000005 /* SquaddServerHome.swift */,
+				5D0A09000000000000000002 /* SquaddRouteFinder.swift */,
+				5D0ADE280000000000001400 /* SquaddConnectorsView.swift */,
+				5D0A16000000000000000002 /* SquaddCardInset.swift */,
+				5D0ADE280000000000001300 /* SquaddConnectorsModel.swift */,
+				5D0ADE280000000000000500 /* SquaddTeamMemoryViews.swift */,
+				5D0ADE280000000000000400 /* SquaddSettingsViews.swift */,
+				5D0ADE280000000000000300 /* SquaddSettingsModel.swift */,
+				5D0ADD000000000000000006 /* SquaddPairingViews.swift */,
+				5D0A30000000000000000030 /* SquaddPushSettingsPage.swift */,
+				5D0A08000000000000000002 /* SquaddPairView.swift */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -2340,6 +2534,7 @@
 				C28702000000000000000006 /* ChatDraftAttachmentStore.swift */,
 				1A2B3C4D5E6F7000000000F3 /* CacheStore.swift */,
 				E1054000000000000000A002 /* CacheStore+Hermes.swift */,
+				E0034000000000000000A002 /* CacheStore+Squadd.swift */,
 				1A2B3C4D5E6F7000000000EE /* CachedSession.swift */,
 				1A2B3C4D5E6F7000000000EF /* CachedMessage.swift */,
 			);
@@ -2355,7 +2550,6 @@
 				158300000000000000000002 /* SettingsAppearancePage.swift */,
 				C15500000000000000000008 /* ThinkingSliderPickerView.swift */,
 				125200000000000000000005 /* SettingsAboutPage.swift */,
-				C66200000000000000000004 /* SettingsUsageReportsPage.swift */,
 				139600000000000000000002 /* SupportReport.swift */,
 				139700000000000000000002 /* DiagnosticsLog.swift */,
 				139700000000000000000004 /* SettingsDiagnosticsPage.swift */,
@@ -2398,10 +2592,10 @@
 			isa = PBXGroup;
 			children = (
 				1A2B3C4D5E6F7000000000F9 /* AppConfig.swift */,
+				C0030000000000000000F002 /* HermesBackends.swift */,
 				532000000000000000000002 /* RatingPromptState.swift */,
 				5320000000000000000000D2 /* DevAutoLogin.swift */,
 				531000000000000000000002 /* SessionListCardState.swift */,
-				C66200000000000000000002 /* UsageReports.swift */,
 				870000000000000000000002 /* PerformanceSignposts.swift */,
 				870000000000000000000004 /* HitchMeter.swift */,
 				B14050000000000000000002 /* RenderProbe.swift */,
@@ -2446,6 +2640,8 @@
 			isa = PBXGroup;
 			children = (
 				A04500000000000000000010 /* AgentRunActivityAttributes.swift */,
+				5D3100000000000000000002 /* SquaddLiveActivities.swift */,
+				5D3100000000000000000001 /* SquaddBotActivity.swift */,
 				A04500000000000000000011 /* HermesDeepLink.swift */,
 				A04500000000000000000012 /* AgentLiveActivityManager.swift */,
 			);
@@ -2456,6 +2652,7 @@
 			isa = PBXGroup;
 			children = (
 				1A2B3C4D5E6F700000000337 /* HermexAppIntents.swift */,
+				27A1E0000000000000000002 /* SquaddAgentIntents.swift */,
 				1A2B3C4D5E6F700000000342 /* ProfileEntity.swift */,
 			);
 			path = AppIntents;
@@ -2483,7 +2680,7 @@
 			isa = PBXGroup;
 			children = (
 				A04500000000000000000013 /* AgentRunLiveActivityWidget.swift */,
-				D14090000000000000000003 /* ProviderLimitsWidget.swift */,
+				5D3100000000000000000003 /* SquaddBotLiveActivityWidget.swift */,
 				D16430000000000000000004 /* BotWidget.swift */,
 				A04500000000000000000022 /* Resources */,
 			);
@@ -2887,13 +3084,58 @@
 				1A2B3C4D5E6F700000000001 /* HermesMobileApp.swift in Sources */,
 				1A2B3C4D5E6F700000000002 /* ContentView.swift in Sources */,
 				1A2B3C4D5E6F700000000338 /* HermexAppIntents.swift in Sources */,
+				27A1E0000000000000000102 /* SquaddAgentIntents.swift in Sources */,
 				1A2B3C4D5E6F700000000343 /* ProfileEntity.swift in Sources */,
 				1A2B3C4D5E6F7000000000A1 /* AuthManager.swift in Sources */,
 				FE4E43ABAB3A416FA881C6C8 /* AuthManager+MoveToHermes.swift in Sources */,
+				5D0ADD000000000000000101 /* AuthManager+Squadd.swift in Sources */,
+				5D0ADD000000000000000102 /* SquaddModels.swift in Sources */,
+				5D0B11000000000000000101 /* SquaddChat.swift in Sources */,
+				32A1E0000000000000001001 /* SquaddNotifications.swift in Sources */,
+				5D0B21000000000000000101 /* SquaddCompanionClient+Rooms.swift in Sources */,
+				5D0ADE280000000000001201 /* SquaddConnectorModels.swift in Sources */,
+				5D0ADE280000000000000201 /* SquaddSettingsModels.swift in Sources */,
+				5D0ADD000000000000000103 /* SquaddCompanionClient.swift in Sources */,
+				5D0A30000000000000000031 /* SquaddPushSettingsPage.swift in Sources */,
+				5D0A30000000000000000021 /* SquaddPushRegistrar.swift in Sources */,
+				5D0A30000000000000000011 /* SquaddPush.swift in Sources */,
+				5D0A09000000000000000101 /* SquaddEndpoint.swift in Sources */,
+				5D0A08000000000000000101 /* SquaddPairingInvite.swift in Sources */,
+				5D0E2E000000000000000101 /* SquaddE2E.swift in Sources */,
+				5D0E2E010000000000000101 /* SquaddYamux.swift in Sources */,
+				5D0E2E020000000000000101 /* SquaddE2ETunnel.swift in Sources */,
+				5D0E2E030000000000000101 /* SquaddE2ESession.swift in Sources */,
+				5D0E2E040000000000000101 /* SquaddRelay.swift in Sources */,
+				5D0A16000000000000000101 /* SquaddCards.swift in Sources */,
+				5D0ADE280000000000001101 /* SquaddCompanionClient+Connectors.swift in Sources */,
+				5D0ADE280000000000000101 /* SquaddCompanionClient+Settings.swift in Sources */,
+				5D0ADD000000000000000104 /* SquaddAgentListModel.swift in Sources */,
+				33B0E0000000000000000101 /* SquaddPresence.swift in Sources */,
+				27A1E0000000000000000101 /* SquaddThreadLink.swift in Sources */,
+				5D2200000000000000000102 /* SquaddAgentEditorView.swift in Sources */,
+				5D2200000000000000000101 /* SquaddAgentEditor.swift in Sources */,
+				5D0B11000000000000000102 /* SquaddChatTurnCoordinator.swift in Sources */,
+				5D0B21000000000000000102 /* SquaddRoomViews.swift in Sources */,
+				26A1E0000000000000000101 /* SquaddSlashCommands.swift in Sources */,
+				32A1E0000000000000001003 /* SquaddNotificationsView.swift in Sources */,
+				32A1E0000000000000001002 /* SquaddNotificationsModel.swift in Sources */,
+				5D0ADD000000000000000105 /* SquaddServerHome.swift in Sources */,
+				5D0A09000000000000000102 /* SquaddRouteFinder.swift in Sources */,
+				5D0ADE280000000000001401 /* SquaddConnectorsView.swift in Sources */,
+				5D0A16000000000000000102 /* SquaddCardInset.swift in Sources */,
+				5D0ADE280000000000001301 /* SquaddConnectorsModel.swift in Sources */,
+				5D0ADE280000000000000501 /* SquaddTeamMemoryViews.swift in Sources */,
+				5D0ADE280000000000000401 /* SquaddSettingsViews.swift in Sources */,
+				5D0ADE280000000000000301 /* SquaddSettingsModel.swift in Sources */,
+				5D0ADD000000000000000106 /* SquaddPairingViews.swift in Sources */,
+				5D0A08000000000000000102 /* SquaddPairView.swift in Sources */,
 				C0DE88500000000000000001 /* AppLock.swift in Sources */,
 				C0DE88500000000000000005 /* AppLockWindow.swift in Sources */,
 				1A2B3C4D5E6F700000000300 /* ServerAccount.swift in Sources */,
 				A04500000000000000000001 /* AgentRunActivityAttributes.swift in Sources */,
+				5D3100000000000000000013 /* SquaddLiveActivities.swift in Sources */,
+				5D3100000000000000000011 /* SquaddBotActivity.swift in Sources */,
+				5D3100000000000000000016 /* BotWidget.swift in Sources */,
 				A04500000000000000000002 /* HermesDeepLink.swift in Sources */,
 				D14090000000000000000011 /* ProviderLimitsSnapshot.swift in Sources */,
 				D14090000000000000000013 /* ProviderLimitsPublisher.swift in Sources */,
@@ -2985,6 +3227,7 @@
 				1A2B3C4D5E6F7000000000ED /* CachedMessage.swift in Sources */,
 				1A2B3C4D5E6F7000000000F1 /* CacheStore.swift in Sources */,
 				E1054000000000000000A001 /* CacheStore+Hermes.swift in Sources */,
+				E0034000000000000000A001 /* CacheStore+Squadd.swift in Sources */,
 				C28702000000000000000001 /* ChatDraftStore.swift in Sources */,
 				C28702000000000000000005 /* ChatDraftAttachmentStore.swift in Sources */,
 				1A2B3C4D5E6F7000000000F5 /* SettingsView.swift in Sources */,
@@ -2992,7 +3235,6 @@
 				125200000000000000000004 /* SettingsAppPages.swift in Sources */,
 				158300000000000000000001 /* SettingsAppearancePage.swift in Sources */,
 				125200000000000000000006 /* SettingsAboutPage.swift in Sources */,
-				C66200000000000000000003 /* SettingsUsageReportsPage.swift in Sources */,
 				139600000000000000000001 /* SupportReport.swift in Sources */,
 				139700000000000000000001 /* DiagnosticsLog.swift in Sources */,
 				139700000000000000000003 /* SettingsDiagnosticsPage.swift in Sources */,
@@ -3026,10 +3268,10 @@
 				E1582000000000000000A013 /* PluginDiscoverView.swift in Sources */,
 				19C1150000000000000000A1 /* CliSessionsSyncModel.swift in Sources */,
 				1A2B3C4D5E6F7000000000F8 /* AppConfig.swift in Sources */,
+				C0030000000000000000F001 /* HermesBackends.swift in Sources */,
 				532000000000000000000001 /* RatingPromptState.swift in Sources */,
 				5320000000000000000000D1 /* DevAutoLogin.swift in Sources */,
 				531000000000000000000001 /* SessionListCardState.swift in Sources */,
-				C66200000000000000000001 /* UsageReports.swift in Sources */,
 				870000000000000000000001 /* PerformanceSignposts.swift in Sources */,
 				870000000000000000000003 /* HitchMeter.swift in Sources */,
 				B14050000000000000000001 /* RenderProbe.swift in Sources */,
@@ -3280,6 +3522,26 @@
 				A496B07E0000000000000001 /* BotModeGateTests.swift in Sources */,
 				A496B07E0000000000000003 /* BotConnectionVersionTests.swift in Sources */,
 				A760F1A70000000000000001 /* HermesAgentFixtureTests.swift in Sources */,
+				5D0ADD000000000000000107 /* SquaddCompanionTests.swift in Sources */,
+				33B0E0000000000000000102 /* SquaddPresenceTests.swift in Sources */,
+				27A1E0000000000000000103 /* SquaddThreadLinkTests.swift in Sources */,
+				5D0A08000000000000000103 /* SquaddPairingTests.swift in Sources */,
+				5D0E2E090000000000000101 /* SquaddE2ETests.swift in Sources */,
+				5D0E2E100000000000000101 /* SquaddRelayLiveTests.swift in Sources */,
+				5D0A08000000000000000104 /* SquaddPairingLiveTests.swift in Sources */,
+				5D0A09000000000000000103 /* SquaddRouteTests.swift in Sources */,
+				5D0ADE280000000000001501 /* SquaddConnectorsTests.swift in Sources */,
+				5D0ADE280000000000000601 /* SquaddSettingsTests.swift in Sources */,
+				5D2200000000000000000103 /* SquaddAgentEditorTests.swift in Sources */,
+				5D0A30000000000000000041 /* SquaddPushTests.swift in Sources */,
+				5D3100000000000000000015 /* SquaddLiveActivityTests.swift in Sources */,
+				5D0B11000000000000000103 /* SquaddChatTests.swift in Sources */,
+				32A1E0000000000000001004 /* SquaddNotificationsTests.swift in Sources */,
+				5D0B21000000000000000103 /* SquaddRoomTests.swift in Sources */,
+				5D0B19A00000000000000002 /* SquaddVersionsTests.swift in Sources */,
+				5D0B20A00000000000000002 /* SquaddForkTests.swift in Sources */,
+				5D0B20B00000000000000002 /* SquaddUndoTests.swift in Sources */,
+				5D0B11000000000000000104 /* SquaddChatLivePhotoTests.swift in Sources */,
 				A1213000000000000000A005 /* MoveToHermesTransferTests.swift in Sources */,
 				A1214000000000000000A003 /* MoveToHermesReconcileTests.swift in Sources */,
 				A1216000000000000000A005 /* MoveToHermesRunnerTests.swift in Sources */,
@@ -3338,10 +3600,10 @@
 					139600000000000000000003 /* SupportReportTests.swift in Sources */,
 					139700000000000000000005 /* DiagnosticsLogTests.swift in Sources */,
 					141100000000000000000004 /* SettingsAcknowledgementsTests.swift in Sources */,
+					5A0D0000000000000000B002 /* BrandPhotoTests.swift in Sources */,
 					E1014000000000000000A003 /* HermesChatLiveActivityTests.swift in Sources */,
 				532000000000000000000003 /* RatingPromptTests.swift in Sources */,
 				531000000000000000000201 /* SessionListCardTests.swift in Sources */,
-				C66200000000000000000005 /* UsageReportsTests.swift in Sources */,
 				870000000000000000000201 /* HitchMeterTests.swift in Sources */,
 					C04800000000000000000003 /* ChatAttachmentCoordinatorTests.swift in Sources */,
 					C0GATE000000000000000001 /* ChatComposerSendGateTests.swift in Sources */,
@@ -3353,6 +3615,7 @@
 				C13730000000000000000004 /* DelayedStatusTests.swift in Sources */,
 				C03910000000000000000019 /* SessionRowAttentionStateTests.swift in Sources */,
 				A10900000000000000000002 /* SessionNavigationStateTests.swift in Sources */,
+				C0030000000000000000F004 /* HermesBackendsTests.swift in Sources */,
 				E1046000000000000000A005 /* HermesSessionListTests.swift in Sources */,
 				E1048000000000000000A003 /* HermesSessionActionsTests.swift in Sources */,
 				E1052000000000000000A003 /* HermesProjectsTests.swift in Sources */,
@@ -3509,10 +3772,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				A04500000000000000000004 /* AgentRunActivityAttributes.swift in Sources */,
+				5D3100000000000000000012 /* SquaddBotActivity.swift in Sources */,
 				A04500000000000000000005 /* HermesDeepLink.swift in Sources */,
-				D14090000000000000000012 /* ProviderLimitsSnapshot.swift in Sources */,
 				A04500000000000000000006 /* AgentRunLiveActivityWidget.swift in Sources */,
-				D14090000000000000000014 /* ProviderLimitsWidget.swift in Sources */,
+				5D3100000000000000000014 /* SquaddBotLiveActivityWidget.swift in Sources */,
+				C0030000000000000000F003 /* HermesBackends.swift in Sources */,
 				D16430000000000000000012 /* BotWidgetSnapshot.swift in Sources */,
 				D16430000000000000000014 /* BotWidgetIntent.swift in Sources */,
 				D16430000000000000000016 /* BotWidget.swift in Sources */,
@@ -3550,7 +3814,7 @@
 			baseConfigurationReference = 351C0F1600000000000000A1 /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				APP_DISPLAY_NAME = Hermex;
+				APP_DISPLAY_NAME = "Squadd M.A.";
 				APP_URL_SCHEME_SUFFIX = "";
 				APS_ENVIRONMENT = development;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -3618,7 +3882,7 @@
 			baseConfigurationReference = 351C0F1600000000000000A1 /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				APP_DISPLAY_NAME = Hermex;
+				APP_DISPLAY_NAME = "Squadd M.A.";
 				APP_URL_SCHEME_SUFFIX = "";
 				APS_ENVIRONMENT = production;
 				CLANG_ANALYZER_NONNULL = YES;

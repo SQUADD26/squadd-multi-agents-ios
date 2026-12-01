@@ -164,8 +164,7 @@ struct SessionListView: View {
     @AppStorage private var showsCliSessions: Bool
     @AppStorage private var showsClaudeCodeSessions: Bool
     @AppStorage(HeaderLogoColor.storageKey) private var headerLogoColorHex = HeaderLogoColor.defaultHex
-    @AppStorage(PrimaryActionTintSettings.isEnabledKey) private var tintsPrimaryActions = false
-    @AppStorage(AppAppearanceSettings.accentHexKey) private var accentHex: String?
+    @AppStorage(PrimaryActionTintSettings.isEnabledKey) private var tintsPrimaryActions = true
     @AppStorage(GlassPreference.isEnabledKey) private var isGlassEnabled = GlassPreference.defaultIsEnabled
     @AppStorage(SessionIdentitySettings.displayNameKey) private var identityDisplayName = ""
     @AppStorage(SessionIdentitySettings.initialsKey) private var identityInitials = ""
@@ -919,7 +918,7 @@ struct SessionListView: View {
             insights: showsInsightsSection,
             activeProfile: showsActiveProfileSection,
             projects: showsProjectsSection
-        )
+        ).withoutHermesOnlyRows
     }
 
     /// Bottom-of-list entry to the Archived screen (issue #17). Hidden while
@@ -1005,7 +1004,7 @@ struct SessionListView: View {
     }
 
     private var newSessionButtonTint: (fill: Color, label: Color) {
-        PrimaryActionTintSettings.colors(accentHex: accentHex, serverHex: headerLogoColorHex)
+        PrimaryActionTintSettings.colors
     }
 
     private var newSessionButtonUsesThemeColor: Bool {
@@ -1714,37 +1713,18 @@ enum SessionListDestinationReturn {
     }
 }
 
+/// The Squadd wordmark, tinted with the header logo colour the user picks in Settings.
 struct HermesHeaderLogo: View {
     let selectedColor: Color
 
-    private static let aspectRatio = 643.0 / 185.0
-
     var body: some View {
-        ZStack {
-            Image("hermes-fill-mask")
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(selectedColor)
-
-            Image("hermes-shading-overlay")
-                .resizable()
-                .scaledToFit()
-                .blendMode(.multiply)
-
-            Image("hermes-highlight")
-                .resizable()
-                .scaledToFit()
-                .blendMode(.screen)
-
-            Image("hermes-outline-shadow")
-                .resizable()
-                .scaledToFit()
-        }
-        .aspectRatio(Self.aspectRatio, contentMode: .fit)
-        .compositingGroup()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("HERMEX")
+        Text(verbatim: "Squadd")
+            .font(AppFont.largeTitle(weight: .heavy))
+            .foregroundStyle(selectedColor)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(Text(verbatim: "Squadd Multi-Agents"))
     }
 }
 
@@ -2156,7 +2136,7 @@ private struct PendingNewChatView: View {
     }
 }
 
-#Preview("Hermes Header Logo") {
+#Preview("Header Logo") {
     VStack(spacing: 16) {
         ForEach(HeaderLogoColor.presets.prefix(4)) { preset in
             HermesHeaderLogo(selectedColor: preset.color)

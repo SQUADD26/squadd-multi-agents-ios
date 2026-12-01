@@ -90,7 +90,7 @@ struct SettingsView: View {
                     SettingsLabel(title: String(localized: "General"), systemImage: "gearshape")
                 }
             } header: {
-                Text(verbatim: "Hermex")
+                Text(verbatim: "Squadd Multi-Agents")
             } appFooter: {
                 Text("Applies on this iPhone to every server.")
             }
@@ -118,8 +118,10 @@ struct SettingsView: View {
         .listStyle(.insetGrouped)
         .themedPageBackground()
         .navigationTitle("Settings")
-        .onAppear {
-            isPushOn = PushRegistrar.shared?.pairing(for: server) != nil
+        .task {
+            isPushOn = authManager.kind(of: server) == .squadd
+                ? await SquaddPushRegistrar.shared.isEnabled(for: server)?.isRegistered == true
+                : PushRegistrar.shared?.pairing(for: server) != nil
         }
         .sheet(isPresented: $isPresentingAddServer) {
             AddServerView(authManager: authManager)
@@ -153,7 +155,7 @@ private struct SettingsServerRow: View {
     /// The kind is a product name, so it stays untranslated.
     private var detail: String {
         if let movedTo { return String(localized: "Moved to \(movedTo)") }
-        return (account.kind == .hermes ? "Hermes" : "webui") + " · " + hostFallback
+        return (account.kind == .hermes ? "Squadd" : account.kind == .squadd ? "Squadd Multi-Agents" : "webui") + " · " + hostFallback
     }
 
     var body: some View {
